@@ -1,6 +1,6 @@
 # Handoff · 15 Dec 2026
-Build approved. B0 adds the local Next.js foundation on feat/foundation. Origin configured as requested. No pushes, external publication or paid services authorized. Check current branch and log before continuing.
+B1 on feat/auth-households builds on feat/foundation. No push or publication. Check branch, status and log before resuming. Preserve unrelated changes to AGENTS.md.
 
-Read [setup](../engineering/setup.md) and [build evidence](../codex-evidence/03-build.md). The preview uses synthetic data and local UI state. No authentication, database, real records or backend yet. Remove or isolate preview data before introducing private views.
+Use [local setup](../engineering/setup.md). Supabase uses the local Colima VM. The signed-in /home and /setup pages are separate from sample data at /. Check [B1 evidence](../codex-evidence/03-build.md) for verification and gaps.
 
-Next is B1 in the [backlog](backlog.md). Resolve Docker and Supabase CLI, add migrations, test two-owner isolation and implement verified email code access. Preserve manual entry, one owner and in-app reminders. Revisit [ADR 001](../architecture/decisions/001-platform.md) after the first private read.
+Next is B2 rooms and preferences. Use new migrations, enforce home ownership for child records, extend the two-owner tests and retain the private session checks. Do not enable editing currency without enforcing the monetary-entry rule.

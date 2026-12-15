@@ -9,3 +9,13 @@ Codex created the App Router and strict TypeScript configuration, shared Tailwin
 - npm run check passed lint, generated route types, strict tsc, one Vitest component test and optimized production build.
 - npm run test:e2e passed three Playwright projects against the production server. Desktop Chromium, 320px Chromium and 360px WebKit checked navigation, empty search recovery, horizontal overflow and axe scans on three views. Automated scans do not establish full accessibility compliance.
 - GitHub Actions configured for pull requests, main pushes and manual runs. No hosted execution yet. No backend, policy tests or deployment. Next milestone B1.
+
+## B1 · 15 Dec 2026
+Local Colima, Docker CLI and project Supabase CLI installed. A stale Docker Desktop helper blocked image pulls. Used isolated project-local Docker settings per [setup](../engineering/setup.md). Applied the [homes migration](../../supabase/migrations/20261215000100_homes.sql) on a new local volume. Only public local connection settings written to ignored .env.local. See `git log --oneline -- supabase/migrations`.
+
+Server actions handle code request, verification, household creation and sign-out. Proxy refreshes cookies. Private routes verify identity, then use caller-scoped queries. Local Mailpit captures both signup and returning-user templates. Hosted email and expiration timing unverified.
+
+- npm run check passed lint, strict types, one component test and production build.
+- npm run test:auth passed four local cases across desktop Chromium and mobile WebKit. Direct API tests cover anonymous denial, two owners in both directions, forged owner, read and mutation restrictions, duplicate home and allowed rename. Browser tests cover invalid then valid code, setup, reload, sign-out and private navigation. WebKit initially raced a pending redirect. Waited for login URL and form before continuing, then reran successfully.
+- npm run test:e2e passed all three sample-shell projects. CI definition updated, no remote run.
+- Scope is homes only. Child tables need independent policies. Synthetic records persist locally. No publication or deployment.

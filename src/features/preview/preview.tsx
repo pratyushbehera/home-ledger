@@ -57,7 +57,9 @@ export default function Preview() {
           <BookOpen aria-hidden />
           HomeLedger
         </div>
-        <span className="text-sm text-muted">Sample home</span>
+        <a className="text-brand underline py-3" href="/login">
+          Sign in
+        </a>
       </header>
       <nav aria-label="Main">
         {tabs.map(({ name, icon: Icon }) => (

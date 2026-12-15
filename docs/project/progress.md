@@ -3,5 +3,5 @@
 |---|---|---|
 | Understand | Planning deliverables complete, user validation pending | [Research and hypotheses](../codex-evidence/01-understand.md) |
 | Plan | Approved | [Decisions](../codex-evidence/02-plan.md) |
-| Build | B0 foundation | [Implementation](../codex-evidence/03-build.md) |
-| Test, Review, Document, Ship, Automate | Release stages pending | Foundation checks only. No hosted run. |
+| Build | B1 authentication and households | [Implementation](../codex-evidence/03-build.md) |
+| Test, Review, Document, Ship, Automate | Release stages pending | Local foundation and auth checks. No hosted run. |

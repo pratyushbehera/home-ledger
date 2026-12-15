@@ -1,0 +1,55 @@
+"use client";
+import { useActionState } from "react";
+import { authenticate } from "../actions";
+
+export default function Login() {
+  const [{ email, message }, submit, pending] = useActionState(authenticate, {
+    email: "",
+    message: "",
+  });
+  return (
+    <main className="account">
+      <p>HomeLedger</p>
+      <h1>{email ? "Enter your code" : "Sign in or join"}</h1>
+      <form action={submit}>
+        {email ? (
+          <>
+            <p>{email}</p>
+            <label>
+              Six-digit code
+              <input
+                name="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                required
+              />
+            </label>
+          </>
+        ) : (
+          <label>
+            Email address
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+        )}
+        <p role="status">{message}</p>
+        <button className="primary" disabled={pending}>
+          {pending ? "Please wait…" : email ? "Verify code" : "Send code"}
+        </button>
+        {email && (
+          <>
+            <button
+              name="intent"
+              value="resend"
+              formNoValidate
+              disabled={pending}
+            >
+              Resend code
+            </button>
+            <a href="/login">Use another email</a>
+          </>
+        )}
+      </form>
+    </main>
+  );
+}

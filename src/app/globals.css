@@ -122,3 +122,24 @@ h2 {
     transition: none !important;
   }
 }
+body:has(.account) {
+  padding-left: 0;
+}
+.account {
+  @apply max-w-md pt-16 space-y-5;
+}
+.account > p:first-child {
+  @apply text-brand font-bold;
+}
+.account form {
+  @apply grid gap-4;
+}
+.account input {
+  @apply block w-full rounded-xl border border-muted bg-white p-3 mt-2;
+}
+.account .primary {
+  @apply rounded-xl bg-brand text-white font-semibold disabled:opacity-60;
+}
+.account a {
+  @apply underline text-center text-brand py-3;
+}
