@@ -62,6 +62,72 @@ async function owner(name: string) {
 test("anonymous and foreign users cannot read, change or claim a household", async () => {
   const a = await owner("First");
   const b = await owner("Second");
+
+  const room = await a.client
+    .from("rooms")
+    .insert({ home_id: a.home.id, name: "Den" })
+    .select()
+    .single();
+  expect(room.error).toBeNull();
+  const id = room.data.id;
+  const item = await a.client
+    .from("assets")
+    .insert({ home_id: a.home.id, name: "AC", room_id: id })
+    .select()
+    .single();
+  expect(item.error).toBeNull();
+  for (const table of ["rooms", "assets"]) {
+    expect((await api().from(table).select()).error?.code).toBe("42501");
+    expect((await b.client.from(table).select()).data).toEqual([]);
+    expect(
+      (await b.client.from(table).insert({ home_id: a.home.id, name: "Fake" }))
+        .error?.code,
+    ).toBe("42501");
+  }
+  expect(
+    (
+      await b.client
+        .from("rooms")
+        .update({ name: "Fake" })
+        .eq("id", id)
+        .select()
+    ).data,
+  ).toEqual([]);
+  expect(
+    (await b.client.from("rooms").delete().eq("id", id).select()).data,
+  ).toEqual([]);
+  expect(
+    (
+      await b.client
+        .from("assets")
+        .update({ room_id: null })
+        .eq("id", item.data.id)
+        .select()
+    ).data,
+  ).toEqual([]);
+  expect(
+    (
+      await b.client
+        .from("assets")
+        .insert({ home_id: b.home.id, name: "AC", room_id: id })
+    ).error?.code,
+  ).toBe("23503");
+  expect(
+    (await b.client.from("rooms").insert({ home_id: b.home.id, name: "Den" }))
+      .error,
+  ).toBeNull();
+  expect(
+    (await a.client.from("rooms").insert({ home_id: a.home.id, name: " " }))
+      .error?.code,
+  ).toBe("23514");
+  expect(
+    (
+      await a.client
+        .from("homes")
+        .update({ currency: "USD" })
+        .eq("id", a.home.id)
+    ).error?.code,
+  ).toBe("42501");
   expect(a.home.owner_id).not.toEqual(b.home.owner_id);
   expect((await api().from("homes").select()).error?.code).toBe("42501");
   expect((await api().from("homes").insert({ name: "No" })).error?.code).toBe(
@@ -129,9 +195,48 @@ test("verify email, create one home, reload and sign out", async ({ page }) => {
   await page.getByText("Verify code").click();
   await page.getByLabel("Household name").fill("Jasmine House");
   await page.getByText("Create home").click();
-  await expect(page.getByRole("heading")).toHaveText("Jasmine House");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Jasmine House",
+  );
   await page.reload();
   await expect(page.getByText("INR · en-IN · Asia/Kolkata")).toBeVisible();
+
+  const add = async (name: string) => {
+    await page.getByLabel("New room").fill(name);
+    await page.getByText("Add room", { exact: true }).click();
+  };
+  await add("Study");
+  await expect(page.getByText("Study · 0")).toBeVisible();
+  await add(" study ");
+  await expect(page.getByText("That room already exists.")).toBeVisible();
+  await page.getByText("Study · 0").click();
+  await page.getByLabel("Room name").fill("Office");
+  await page.getByText("Rename room").click();
+  await expect(page.getByText("Office · 0")).toBeVisible();
+  await page.getByText("Add an item").click();
+  await page.getByLabel("Item name").fill("Fan");
+  await page.getByText("Save item").click();
+  await page.getByText("Fan · Unassigned").click();
+  await page.getByLabel("Move to").selectOption({ label: "Office" });
+  await page.getByText("Move item").click();
+  await expect(page.getByText("Fan · Office")).toBeVisible();
+  await page.getByLabel("Time zone").selectOption("UTC");
+  await page.getByText("Save preferences").click();
+  await expect(page.getByText("INR · en-IN · UTC")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("INR · en-IN · UTC")).toBeVisible();
+  await page.getByText("Office · 1").click();
+  page.once("dialog", (d) => d.accept());
+  await page.getByText("Remove room").click();
+  await expect(page.getByText("Fan · Unassigned")).toBeVisible();
+  await page.reload();
+  await page.getByLabel("Search items or rooms").fill("unassigned");
+  await expect(page.getByText("Fan · Unassigned")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goBack();

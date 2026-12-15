@@ -143,3 +143,24 @@ body:has(.account) {
 .account a {
   @apply underline text-center text-brand py-3;
 }
+.dashboard.account {
+  @apply max-w-2xl pt-6;
+}
+.dashboard section {
+  @apply bg-white rounded-2xl p-4 sm:p-6 border border-line space-y-4;
+}
+.dashboard h2 {
+  @apply flex items-center gap-2 text-brand;
+}
+.dashboard summary {
+  @apply cursor-pointer py-3 border-b border-line font-semibold;
+}
+.dashboard select {
+  @apply block w-full min-h-12 mt-2 p-2 rounded-xl border border-muted;
+}
+.dashboard form {
+  @apply py-2;
+}
+.dashboard label {
+  @apply block min-w-0;
+}

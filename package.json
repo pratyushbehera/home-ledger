@@ -14,7 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test shell.spec.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "test:auth": "TEST_LOCAL_AUTH=1 playwright test auth.spec.ts --project=desktop --project=mobile --workers=1",
+    "test:auth": "TEST_LOCAL_AUTH=1 playwright test auth.spec.ts --workers=1",
     "db:start": "supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
     "db:env": "node scripts/local-env.mjs"
   },

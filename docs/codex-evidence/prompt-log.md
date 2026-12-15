@@ -4,3 +4,5 @@
 15 Dec 2026 · Stage 3 · Approved planning baseline. Build, test and commit the foundation, design system and CI locally. Set the supplied GitHub repository as origin.
 
 15 Dec 2026 · B1 · Set up local Supabase, email OTP, household creation and RLS. Verify cross-household isolation and commit locally.
+
+15 Dec 2026 · B2 · Proceed with rooms and preferences, explain Git state, then fast-forward main and publish all four branches after verification.

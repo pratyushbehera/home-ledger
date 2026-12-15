@@ -19,3 +19,11 @@ Server actions handle code request, verification, household creation and sign-ou
 - npm run test:auth passed four local cases across desktop Chromium and mobile WebKit. Direct API tests cover anonymous denial, two owners in both directions, forged owner, read and mutation restrictions, duplicate home and allowed rename. Browser tests cover invalid then valid code, setup, reload, sign-out and private navigation. WebKit initially raced a pending redirect. Waited for login URL and form before continuing, then reran successfully.
 - npm run test:e2e passed all three sample-shell projects. CI definition updated, no remote run.
 - Scope is homes only. Child tables need independent policies. Synthetic records persist locally. No publication or deployment.
+
+## B2 · 15 Dec 2026
+See `git log --oneline -- supabase/migrations/20261215000200_rooms.sql`. Added private room management, minimal item records, room assignment, search and owner settings. Name, locale and time zone are editable. INR stays fixed until B3 can enforce currency locking. The composite foreign key clears only room_id on room deletion.
+
+- Applied the new migration locally with npx supabase migration up --local. Existing data retained.
+- npm run check passed lint, types, the component test and production build. Reran lint and types after test edits.
+- npm run test:auth passed six cases on desktop Chromium, 320px Chromium and 360px WebKit. Covered direct API isolation, foreign room assignment rejection, duplicate detection, move, removal, reload, unassigned search and time zone persistence.
+- npm run test:e2e passed all three preview checks. Hosted checks are separate.
