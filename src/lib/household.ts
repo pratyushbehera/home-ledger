@@ -22,7 +22,7 @@ export async function household() {
   if (!user) redirect("/login");
   const { data, error } = await client
     .from("homes")
-    .select("id,name,currency,locale,timezone")
+    .select("id,name,currency,currency_locked,locale,timezone")
     .eq("owner_id", user.id)
     .maybeSingle();
   if (error) throw new Error("Unable to load household");

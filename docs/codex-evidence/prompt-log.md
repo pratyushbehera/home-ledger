@@ -6,3 +6,5 @@
 15 Dec 2026 · B1 · Set up local Supabase, email OTP, household creation and RLS. Verify cross-household isolation and commit locally.
 
 15 Dec 2026 · B2 · Proceed with rooms and preferences, explain Git state, then fast-forward main and publish all four branches after verification.
+
+15 Dec 2026 · B3 · Implement asset inventory, verify isolation, run all tests, commit, merge to main, push and check hosted CI.

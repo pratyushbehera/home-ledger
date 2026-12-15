@@ -1,3 +1,4 @@
+import axe from "axe-core";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { existsSync } from "node:fs";
@@ -120,6 +121,37 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
     (await a.client.from("rooms").insert({ home_id: a.home.id, name: " " }))
       .error?.code,
   ).toBe("23514");
+  const assetId = item.data.id;
+  const edit = (changes: Record<string, unknown>) =>
+    a.client.from("assets").update(changes).eq("id", assetId).select().single();
+  expect((await edit({ purchased_on: "2999-01-01" })).error?.code).toBe(
+    "23514",
+  );
+  expect(
+    (await edit({ price_minor: -1, price_currency: "INR" })).error?.code,
+  ).toBe("23514");
+  expect(
+    (await edit({ price_minor: 100, price_currency: "USD" })).error?.code,
+  ).toBe("23514");
+  expect(
+    (await edit({ serial: "AC-001", price_minor: 0, price_currency: "INR" }))
+      .error,
+  ).toBeNull();
+  expect(
+    (
+      await b.client
+        .from("assets")
+        .update({ serial: "Changed", name: "Changed", notes: "Changed" })
+        .eq("id", assetId)
+        .select()
+    ).data,
+  ).toEqual([]);
+  expect(
+    (await b.client.from("assets").select().eq("serial", "AC-001")).data,
+  ).toEqual([]);
+  const cleared = await edit({ price_minor: null, price_currency: null });
+  expect(cleared.data.serial).toBe("AC-001");
+  a.home.currency_locked = true;
   expect(
     (
       await a.client
@@ -180,9 +212,12 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
   ).toEqual([{ name: "Renamed" }]);
 });
 
-test("verify email, create one home, reload and sign out", async ({ page }) => {
+test("verify email, manage rooms, edit and filter inventory, then sign out", async ({
+  page,
+}) => {
   api();
   const address = email();
+  test.setTimeout(60000);
   await page.goto("/home");
   await page.getByLabel("Email address").fill(address);
   await page.getByText("Send code").click();
@@ -237,6 +272,61 @@ test("verify email, create one home, reload and sign out", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  await page.getByText("Clear filters").click();
+  const asset = page.locator(".asset").first();
+  await asset.locator("summary").first().click();
+  await asset.getByText("Edit item").click();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.addScriptTag({ content: axe.source });
+  const issues = await page.evaluate(async () =>
+    (
+      await (window as unknown as Window & { axe: typeof axe }).axe.run()
+    ).violations.map((v) => v.id),
+  );
+  expect(issues).toEqual([]);
+  await asset.getByLabel("Brand").fill("Nimbus");
+  await asset.getByLabel("Category").fill("Cooling");
+  await asset.getByLabel("Model").fill("Quiet");
+  await asset.getByLabel("Serial number").fill("Q-123");
+  await asset.getByLabel("Condition").fill("New");
+  await asset.getByLabel("Retailer").fill("Example");
+  await asset.getByLabel("Notes").fill("Spare remote");
+  const amount = asset.getByLabel("Purchase price");
+  await amount.fill("-1");
+  await asset.getByText("Save changes").click();
+  await expect(asset.getByRole("alert")).toContainText("non-negative");
+  await amount.fill("1299.05");
+  await asset.getByLabel("Purchase date").fill("2999-01-01");
+  await asset.getByText("Save changes").click();
+  await expect(asset.getByRole("alert")).toContainText("future");
+  await asset.getByLabel("Purchase date").fill("2025-03-12");
+  await asset.getByText("Save changes").click();
+  await expect(page.getByText("Changes saved.")).toBeVisible();
+  await page.reload();
+  await page.getByText("Add an item").click();
+  await page.getByRole("textbox", { name: "Item name" }).fill("Fan 2");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await expect(asset).toContainText("Fan 2");
+  await page.getByLabel("Sort by").selectOption("name");
+  await expect(asset).toContainText("Q-123");
+  await page.getByLabel("Search items or rooms").fill("q-123");
+  await page.getByLabel("Category filter").selectOption("Cooling");
+  await page.getByLabel("Filter by room").selectOption("none");
+  await expect(page.locator(".asset")).toHaveCount(1);
+  await asset.locator("summary").first().click();
+  await expect(
+    asset.getByText("Spare remote", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(asset).toContainText("1,299.05");
+  await expect(
+    page.getByText("Currency locked", { exact: false }),
+  ).toBeVisible();
+  await page.getByText("Clear filters").click();
+  await expect(page.locator(".asset")).toHaveCount(2);
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goBack();

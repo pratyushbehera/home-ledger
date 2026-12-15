@@ -1,6 +1,6 @@
 # Handoff · 15 Dec 2026
-B2 on feat/rooms extends the authentication and foundation commits. The owner approved fast-forwarding main and pushing these four branches. Verify current refs and hosted checks before resuming. Future publication still needs authorization.
+B3 extends B2 on feat/asset-inventory. Authorized to merge and push B3. Verify Git state and hosted checks on resume. Preserve the pre-existing AGENTS.md edit.
 
-Use [local setup](../engineering/setup.md). Existing B1 databases need the rooms migration via `npx supabase migration up --local`. Use /home for real records and / for the sample. Use synthetic data locally.
+Use [local setup](../engineering/setup.md). Existing databases require the additive inventory migration via `npx supabase migration up --local`. Use /home for owner inventory and / for the separate sample. Use synthetic data locally.
 
-Next is B3. Extend assets via a new migration, preserve existing IDs and room links, add editing, purchase details, filters and sorting. Keep currency fixed until monetary locking is enforced. Revisit pagination before reaching the API row cap. Preserve the existing AGENTS.md edit.
+Next is B4. Build the asset passport and reversible archive and restore transitions. Preserve owner-scoped lookups and calendar dates. Inventory reads in 500-row batches, filters client-side and renders 20 results at a time. Consider server filtering for large inventories. Extend the currency lock before adding other monetary records.

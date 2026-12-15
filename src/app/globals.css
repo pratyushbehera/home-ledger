@@ -164,3 +164,21 @@ body:has(.account) {
 .dashboard label {
   @apply block min-w-0;
 }
+.inventory-form textarea {
+  @apply block w-full rounded-xl border border-muted mt-2 p-3;
+}
+.inventory-form input,
+.inventory-form select,
+.inventory-form details {
+  min-width: 0;
+  max-width: 100%;
+}
+.asset > summary {
+  @apply grid grid-cols-[1fr_auto] items-center gap-1;
+}
+.asset > summary::-webkit-details-marker {
+  display: none;
+}
+.asset[open] > summary svg {
+  transform: rotate(180deg);
+}

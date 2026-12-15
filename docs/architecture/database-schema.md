@@ -17,3 +17,6 @@ Money nonnegative integer minor units within safe conversion limits. Reject out-
 **Complete service** — authenticate, resolve existing request ID or lock open task and check active ownership, insert service, close task, optionally insert successor, then commit. Concurrent second completion with different request returns conflict. Same request and payload returns original result. Reject reused IDs with changed payload. Correct cost by updating the existing service.
 
 **Purge** — freeze writes to deleting scope, remove objects before metadata, retry failed deletions, then cascade dependent database rows. Never cascade auth deletion ahead of storage cleanup. Keep archive reversible.
+
+## B3 implementation
+The [inventory migration](../../supabase/migrations/20261215000300_inventory.sql) extends existing assets under the B2 owner policies. An amount is an integer from 0 to 99,999,999,999,999 minor units. A missing amount has null price_minor and price_currency. Price writes check the submitted currency against a locked home row to reject stale forms. The first recorded price permanently sets homes.currency_locked, even if the price is later removed. Supported currencies are INR, USD, GBP and EUR. Future service and sale amounts must also acquire this lock. Purchase dates use the home timezone. Lifecycle status remains planned for B4.

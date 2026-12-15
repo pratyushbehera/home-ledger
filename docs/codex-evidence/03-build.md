@@ -27,3 +27,11 @@ See `git log --oneline -- supabase/migrations/20261215000200_rooms.sql`. Added p
 - npm run check passed lint, types, the component test and production build. Reran lint and types after test edits.
 - npm run test:auth passed six cases on desktop Chromium, 320px Chromium and 360px WebKit. Covered direct API isolation, foreign room assignment rejection, duplicate detection, move, removal, reload, unassigned search and time zone persistence.
 - npm run test:e2e passed all three preview checks. Hosted checks are separate.
+
+## B3 · 15 Dec 2026
+Find the commit via `git log -1 -- supabase/migrations/20261215000300_inventory.sql`. Extended B2 records without resetting data. Added item fields, error recovery, household date and price validation, currency locking, editing, search and filters. See [inventory code](../../src/features/inventory/) and [integration checks](../../tests/e2e/auth.spec.ts).
+
+- Applied npx supabase migration up --local. Tested direct API access with isolated synthetic owners, including rejected foreign edits, serial lookup, wrong currency, future dates, negative prices and permanent lock after clearing a zero price.
+- npm run check passed lint, types, four Vitest cases and a production build.
+- npm run test:e2e passed three shell projects. npm run test:auth passed six cases across desktop Chromium, 320px Chromium and mobile WebKit. Repeated after adding runtime row validation, expanded editor overflow and axe checks. The workflow saved similar names, reloaded purchase data and identified one item via serial and filters.
+- Hosted evidence is available in [Actions](https://github.com/pratyushbehera/home-ledger/actions) by commit. Automated checks do not establish full accessibility compliance.

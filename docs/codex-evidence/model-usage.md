@@ -6,3 +6,5 @@
 15 Dec 2026 · B1 · Codex, GPT-6 family, exact variant unverified. Shell, local containers, SQL, Next.js, Playwright and Git.
 
 15 Dec 2026 · B2 · Codex, GPT-6 family, exact runtime variant unverified. Local workspace, SQL migrations, Playwright, Git.
+
+15 Dec 2026 · B3 · Codex, GPT-6 family, exact runtime variant unverified. Workspace editing, SQL, Supabase, Vitest, Playwright, Git and GitHub Actions.

@@ -1,10 +1,15 @@
 "use client";
-import { useActionState, useState } from "react";
-import { DoorOpen, Boxes, Settings } from "lucide-react";
+import { useActionState } from "react";
+import { DoorOpen, Settings } from "lucide-react";
 import { save } from "./actions";
 
-type Room = { id: string; name: string };
-type Item = Room & { room_id: string | null };
+import { Inventory } from "../../features/inventory/inventory";
+import {
+  currencies,
+  type Room,
+  type Item,
+  type Home,
+} from "../../features/inventory/model";
 
 function Editor({
   children,
@@ -45,17 +50,10 @@ export function Manager({
   rooms,
   items,
 }: {
-  home: Room & { locale: string; timezone: string };
+  home: Home;
   rooms: Room[];
   items: Item[];
 }) {
-  const [query, setQuery] = useState("");
-  const byId = new Map(rooms.map((room) => [room.id, room.name]));
-  const visible = items.filter((item) =>
-    [item.name, byId.get(item.room_id ?? "") ?? "Unassigned"].some((text) =>
-      text.toLowerCase().includes(query.trim().toLowerCase()),
-    ),
-  );
   function picker(value: string | null, label: string) {
     return (
       <label>
@@ -73,6 +71,18 @@ export function Manager({
   }
   return (
     <>
+      <Inventory home={home} rooms={rooms} items={items}>
+        {(item) => (
+          <Editor
+            key={item.room_id}
+            action="move"
+            label="Move item"
+            id={item.id}
+          >
+            {picker(item.room_id, "Move to")}
+          </Editor>
+        )}
+      </Inventory>
       <section>
         <h2>
           <DoorOpen aria-hidden />
@@ -116,52 +126,6 @@ export function Manager({
       </section>
       <section>
         <h2>
-          <Boxes aria-hidden />
-          Items · {items.length}
-        </h2>
-        <details>
-          <summary>Add an item</summary>
-          <Editor action="item" label="Save item">
-            <label>
-              Item name
-              <input name="name" required maxLength={80} />
-            </label>
-            {picker(null, "Room")}
-          </Editor>
-        </details>
-        {items.length ? (
-          <>
-            <label>
-              Search items or rooms
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-            </label>
-            {!visible.length && <p role="status">No matching items.</p>}
-            {visible.map((item) => (
-              <details key={item.id}>
-                <summary>
-                  {item.name} · {byId.get(item.room_id ?? "") ?? "Unassigned"}
-                </summary>
-                <Editor
-                  key={item.room_id}
-                  action="move"
-                  label="Move item"
-                  id={item.id}
-                >
-                  {picker(item.room_id, "Move to")}
-                </Editor>
-              </details>
-            ))}
-          </>
-        ) : (
-          <p>No items yet.</p>
-        )}
-      </section>
-      <section>
-        <h2>
           <Settings aria-hidden />
           Preferences
         </h2>
@@ -174,6 +138,26 @@ export function Manager({
               maxLength={80}
               defaultValue={home.name}
             />
+          </label>
+          <label>
+            Currency
+            <select
+              name="currency"
+              defaultValue={home.currency}
+              disabled={home.currency_locked}
+            >
+              {currencies.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            {home.currency_locked ? (
+              <>
+                <input type="hidden" name="currency" value={home.currency} />
+                Currency locked after recording a price.
+              </>
+            ) : (
+              "Currency locks when you save the first price."
+            )}
           </label>
           <label>
             Locale

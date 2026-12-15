@@ -1,4 +1,5 @@
 "use server";
+import { currencies } from "../../features/inventory/model";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { clientForRequest, household } from "../../lib/household";
@@ -9,6 +10,7 @@ const change = z.discriminatedUnion("intent", [
   z.object({
     intent: z.literal("preferences"),
     name,
+    currency: z.enum(currencies),
     locale: z.enum(["en-IN", "en-US", "en-GB"]),
     timezone: z.enum([
       "Asia/Kolkata",
@@ -20,7 +22,7 @@ const change = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("room"), name }),
   z.object({ intent: z.literal("rename"), id: z.uuid(), name }),
   z.object({ intent: z.literal("remove"), id: z.uuid() }),
-  z.object({ intent: z.literal("item"), name, room_id }),
+
   z.object({ intent: z.literal("move"), id: z.uuid(), room_id }),
 ]);
 
@@ -42,6 +44,7 @@ export async function save(_: string, form: FormData) {
           .from("homes")
           .update({
             name: data.name,
+            currency: data.currency,
             locale: data.locale,
             timezone: data.timezone,
           })
@@ -55,12 +58,6 @@ export async function save(_: string, form: FormData) {
           .eq("id", data.id);
       case "remove":
         return rooms.delete().eq("home_id", home_id).eq("id", data.id);
-      case "item":
-        return assets.insert({
-          home_id,
-          name: data.name,
-          room_id: data.room_id,
-        });
       case "move":
         return assets
           .update({ room_id: data.room_id })
