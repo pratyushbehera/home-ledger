@@ -1,0 +1,19 @@
+# Logical schema · proposal
+UUID primary key id and created_at timestamp with timezone on each table. Mutable rows have updated_at. Each child includes home_id referencing homes and unique (home_id,id). Composite references bind child and parent to the same home. Use dates for user calendar events and timestamps for audit order.
+
+| Relation | Important columns and constraints |
+|---|---|
+| homes | owner_id unique references auth.users, name, currency, locale, timezone. One owner per home and one home per owner. |
+| rooms | name, unique normalized name per home |
+| assets | nullable room_id, name, category, brand, model, serial, purchased_on, price_minor bigint, retailer, condition, notes, status active/repair/archived. Room deletion clears only room_id. |
+| warranties | asset_id, kind standard/extended, provider, starts_on nullable, ends_on required. Unique per asset and kind. Start ≤ end. |
+| tasks | asset_id, title, due_on, state open/done/cancelled, predecessor_id unique nullable for follow-up |
+| services | asset_id, task_id nullable unique, request_id unique per home, kind repair/maintenance, performed_on, cost_minor nullable, provider, notes |
+| documents | asset_id, optional service_id, kind, object_key unique, detected_type, byte_count, state pending/ready/deleting, request_id unique per home |
+| lifecycle | asset_id, previous_status, next_status, reason, effective_on, optional sale_minor. Append on transition in same transaction. |
+
+Money nonnegative integer minor units within safe conversion limits. Reject out-of-range inputs before conversion. Restrict currency changes in database after first amount. Enforce matching asset as well as home on task, predecessor and service references via composite keys. Index home and status, home and room, home and due date for open tasks, home and coverage end, and each parent key. Start with scoped text filtering. Measure before adding trigram indexes.
+
+**Complete service** — authenticate, resolve existing request ID or lock open task and check active ownership, insert service, close task, optionally insert successor, then commit. Concurrent second completion with different request returns conflict. Same request and payload returns original result. Reject reused IDs with changed payload. Correct cost by updating the existing service.
+
+**Purge** — freeze writes to deleting scope, remove objects before metadata, retry failed deletions, then cascade dependent database rows. Never cascade auth deletion ahead of storage cleanup. Keep archive reversible.

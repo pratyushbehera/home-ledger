@@ -1,0 +1,3 @@
+# Changelog
+## Unreleased · 15 Dec 2026
+- Established product requirements, technical proposal, delivery calendar and Codex evidence baseline. No software release yet.

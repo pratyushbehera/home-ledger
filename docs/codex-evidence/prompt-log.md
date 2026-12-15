@@ -1,0 +1,2 @@
+# Sanitized prompt log
+15 Dec 2026 · Stages 1–2 · Apply the HomeLedger master brief in the current folder. Research household asset management, define a mobile-first MVP, plan delivery by January 5, write project documentation, create the initial local commit and stop for review before implementation.
