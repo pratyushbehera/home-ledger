@@ -35,3 +35,10 @@ Find the commit via `git log -1 -- supabase/migrations/20261215000300_inventory.
 - npm run check passed lint, types, four Vitest cases and a production build.
 - npm run test:e2e passed three shell projects. npm run test:auth passed six cases across desktop Chromium, 320px Chromium and mobile WebKit. Repeated after adding runtime row validation, expanded editor overflow and axe checks. The workflow saved similar names, reloaded purchase data and identified one item via serial and filters.
 - Hosted evidence is available in [Actions](https://github.com/pratyushbehera/home-ledger/actions) by commit. Automated checks do not establish full accessibility compliance.
+
+## B4 · 15 Dec 2026
+Commit lookup via `git log -1 -- supabase/migrations/20261215000400_passports.sql`. Added private /items/[id] pages, copy fallback, lifecycle controls, archived inventory and versioned history. Purchase and creation appear alongside persisted repair and archive transitions. Proof, warranty and service scheduling remain separate milestones.
+
+- Applied migration with npx supabase migration up --local. Direct API tests rejected anonymous and foreign transitions, direct status writes, history tampering and invalid dates. Concurrent identical transitions yielded one event and a stale-version rejection.
+- Initial desktop flow passed. Adding a second owner page check exposed a nullable fixture result in type checking. Added an explicit error guard. Reran npm run check successfully including six Vitest cases, strict type checking, lint and production build.
+- npm run test:e2e passed three sample shell cases. npm run test:auth passed six cases on desktop Chromium, mobile WebKit and 320px Chromium. Checked foreign URL denial, serial copy or fallback, archive visibility, restoration, retained history, signed-out access, overflow and automated accessibility. Hosted checks are indexed by commit in [GitHub Actions](https://github.com/pratyushbehera/home-ledger/actions).

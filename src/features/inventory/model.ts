@@ -11,6 +11,8 @@ export type Home = Room & {
 };
 const text = z.string().nullable();
 export const itemRow = roomRow.extend({
+  status: z.enum(["active", "repair", "archived"]),
+  lifecycle_version: z.number().int(),
   room_id: z.uuid().nullable(),
   created_at: z.string(),
   price_minor: z.number().int().nonnegative().nullable(),

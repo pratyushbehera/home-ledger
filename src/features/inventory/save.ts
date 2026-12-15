@@ -24,6 +24,7 @@ export async function saveItem(form: FormData) {
   const { error } = await operation.select("id").single();
   if (error)
     return "Could not save the item. Check your room and purchase details and try again.";
+  if (id) revalidatePath("/items/" + id);
   revalidatePath("/home");
   return null;
 }

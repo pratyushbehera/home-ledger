@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Asset inventory** — Email codes, private rooms, editable inventory, purchase details, search and filters and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Digital asset passports** — Email codes, private rooms, editable inventory, purchase details, search and filters and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -16,3 +16,8 @@ Read [AGENTS.md](AGENTS.md) before contributing. Use only synthetic examples.
 On the signed-in home page, select **Add an item**. Only the name is required. Expand **Product and purchase details** for optional fields. Leave an unknown price blank. Zero is a recorded price and locks the currency. Choose your currency in Preferences before entering prices.
 
 Expand an item to edit it or move it. Search by name, room, brand, model or serial and combine room and category filters. Use **Clear filters** to restore the newest-first list.
+
+## Digital asset passport
+Select **Open passport** on a signed-in inventory result to see the room, serial, product details, purchase and dated history. Copy the serial during a service call or select the text manually. **Edit item details** fills in missing information.
+
+Choose **Mark under repair** and later **Return to active** to record a repair interval. To close an item, choose **Archive item**, supply a reason and a date, then confirm. The date must fall between the latest status change or purchase and today in your household time zone. Find the item under **Archived** and use **Restore item** on its passport to return it to active inventory. All previous events remain visible.

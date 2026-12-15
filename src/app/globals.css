@@ -173,12 +173,12 @@ body:has(.account) {
   min-width: 0;
   max-width: 100%;
 }
-.asset > summary {
+.asset > details > summary {
   @apply grid grid-cols-[1fr_auto] items-center gap-1;
 }
-.asset > summary::-webkit-details-marker {
+.asset > details > summary::-webkit-details-marker {
   display: none;
 }
-.asset[open] > summary svg {
+.asset > details[open] > summary svg {
   transform: rotate(180deg);
 }

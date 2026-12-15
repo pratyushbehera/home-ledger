@@ -94,7 +94,12 @@ export function Manager({
         {rooms.map((room) => (
           <details key={room.id}>
             <summary>
-              {room.name} · {items.filter((i) => i.room_id === room.id).length}
+              {room.name} ·{" "}
+              {
+                items.filter(
+                  (i) => i.room_id === room.id && i.status !== "archived",
+                ).length
+              }
             </summary>
             <Editor action="rename" id={room.id} label="Rename room">
               <label>

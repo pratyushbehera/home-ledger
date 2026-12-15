@@ -16,6 +16,8 @@ it("combines case-insensitive search with filters and stable ordering", () => {
   const first: Item = {
     name: "Fan",
     id: "1",
+    status: "active",
+    lifecycle_version: 0,
     created_at: "2026-01-01",
     room_id: "1",
     brand: "Breeze",

@@ -160,6 +160,59 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
         .eq("id", a.home.id)
     ).error?.code,
   ).toBe("42501");
+  const args = { target: assetId, expected_version: 0, destination: "repair" };
+  expect((await api().rpc("transition_asset", args)).error?.code).toBe("42501");
+  expect((await b.client.rpc("transition_asset", args)).error?.code).toBe(
+    "42501",
+  );
+  expect((await edit({ status: "repair" })).error?.code).toBe("42501");
+  expect(
+    (await a.client.from("lifecycle").insert({ asset_id: assetId })).error
+      ?.code,
+  ).toBe("42501");
+  const transition = (params: Record<string, unknown>) =>
+    a.client.rpc("transition_asset", { ...args, ...params });
+  expect((await transition({ destination: "active" })).error?.code).toBe(
+    "23514",
+  );
+  expect(
+    (
+      await transition({
+        destination: "archived",
+        archive_date: "2999-01-01",
+        archive_reason: "lost",
+      })
+    ).error?.code,
+  ).toBe("23514");
+  const concurrent = await Promise.all([transition({}), transition({})]);
+  expect(concurrent.filter((r) => !r.error)).toHaveLength(1);
+  expect(concurrent.find((r) => r.error)?.error?.code).toBe("40001");
+  expect(
+    (
+      await transition({
+        expected_version: 1,
+        destination: "archived",
+        archive_date: "2000-01-01",
+        archive_reason: "lost",
+      })
+    ).error?.code,
+  ).toBe("23514");
+  expect(
+    (await b.client.from("lifecycle").select().eq("asset_id", assetId)).data,
+  ).toEqual([]);
+  expect((await api().from("lifecycle").select()).error?.code).toBe("42501");
+  expect(
+    (await a.client.from("lifecycle").delete().eq("asset_id", assetId)).error
+      ?.code,
+  ).toBe("42501");
+  expect(
+    (
+      await a.client
+        .from("lifecycle")
+        .select("next_status")
+        .eq("asset_id", assetId)
+    ).data,
+  ).toEqual([{ next_status: "repair" }]);
   expect(a.home.owner_id).not.toEqual(b.home.owner_id);
   expect((await api().from("homes").select()).error?.code).toBe("42501");
   expect((await api().from("homes").insert({ name: "No" })).error?.code).toBe(
@@ -212,7 +265,7 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
   ).toEqual([{ name: "Renamed" }]);
 });
 
-test("verify email, manage rooms, edit and filter inventory, then sign out", async ({
+test("manage inventory, repair, archive, restore and protect passport routes", async ({
   page,
 }) => {
   api();
@@ -236,6 +289,21 @@ test("verify email, manage rooms, edit and filter inventory, then sign out", asy
   await page.reload();
   await expect(page.getByText("INR · en-IN · Asia/Kolkata")).toBeVisible();
 
+  const foreign = await owner("Other home");
+  const privateItem = await foreign.client
+    .from("assets")
+    .insert({
+      home_id: foreign.home.id,
+      name: "Other fan",
+      serial: "PRIVATE-SERIAL",
+    })
+    .select("id")
+    .single();
+  if (privateItem.error) throw privateItem.error;
+  await page.goto("/items/" + privateItem.data.id);
+  await expect(page.getByText("Item unavailable")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("PRIVATE-SERIAL");
+  await page.goto("/home");
   const add = async (name: string) => {
     await page.getByLabel("New room").fill(name);
     await page.getByText("Add room", { exact: true }).click();
@@ -327,12 +395,62 @@ test("verify email, manage rooms, edit and filter inventory, then sign out", asy
   ).toBeVisible();
   await page.getByText("Clear filters").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  await page
+    .locator(".asset")
+    .filter({ hasText: "Q-123" })
+    .getByText("Open passport")
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Fan");
+  const passport = page.url();
+  await expect(page.locator("code")).toHaveText("Q-123");
+  await page.getByText("Copy serial").click();
+  await expect(
+    page.getByText(/Copied\.|Select the serial number/),
+  ).toBeVisible();
+  await page.getByText("Mark under repair").click();
+  await expect(page.getByText("Repair started")).toBeVisible();
+  await page.getByText("Return to active").click();
+  await expect(page.getByText("Repair completed")).toBeVisible();
+  await page.getByText("Archive item").click();
+  await page.getByLabel("Archive reason").selectOption("donated");
+  await page.getByText("Confirm archive").click();
+  await expect(page.getByText("Archived · donated")).toBeVisible();
+  await page.getByText("Back to inventory").click();
+  await expect(page.locator(".asset")).toHaveCount(1);
+  await expect(page.locator(".asset")).toContainText("Fan 2");
+  await page.getByRole("button", { name: "Archived (1)" }).click();
+  await asset.locator("summary").first().click();
+  await asset.getByText("Open passport").click();
+  await expect(page).toHaveURL(passport);
+  await page.getByText("Restore item").click();
+  await expect(page.getByText("Restored")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("listitem")).toHaveCount(6);
+  await expect(page.getByText("Archived · donated")).toBeVisible();
+  await expect(page.getByText("Active", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await page.addScriptTag({ content: axe.source });
+  expect(
+    await page.evaluate(async () =>
+      (
+        await (window as unknown as Window & { axe: typeof axe }).axe.run()
+      ).violations.map((v) => v.id),
+    ),
+  ).toEqual([]);
+  await page.getByText("Back to inventory").click();
+  await expect(page.locator(".asset")).toHaveCount(2);
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByLabel("Email address")).toBeVisible();
   await expect(page.getByText("Jasmine House")).toHaveCount(0);
+  await page.goto(passport);
+  await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goto("/setup");
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goto("/home");

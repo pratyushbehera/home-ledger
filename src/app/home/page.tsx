@@ -1,3 +1,4 @@
+import { loadRows } from "../../lib/load-rows";
 import { roomRow, itemRow } from "../../features/inventory/model";
 import { redirect } from "next/navigation";
 import { household, clientForRequest } from "../../lib/household";
@@ -9,26 +10,13 @@ export default async function Home() {
   if (!home) redirect("/setup");
   const db = await clientForRequest();
   const homeId = home.id;
-  async function loadRows(table: "rooms" | "assets", columns: string) {
-    const rows = [];
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await db
-        .from(table)
-        .select(columns)
-        .eq("home_id", homeId)
-        .order("name")
-        .order("id")
-        .range(offset, offset + 499);
-      if (error) throw Error("Could not load home");
-      rows.push(...data);
-      if (data.length < 500) return rows;
-    }
-  }
   const [rooms, items] = await Promise.all([
-    loadRows("rooms", "id,name"),
+    loadRows(db, homeId, "rooms", "id,name"),
     loadRows(
+      db,
+      homeId,
       "assets",
-      "id,name,room_id,created_at,category,brand,model,serial,purchased_on,price_minor,retailer,condition,notes",
+      "id,name,room_id,status,lifecycle_version,created_at,category,brand,model,serial,purchased_on,price_minor,retailer,condition,notes",
     ),
   ]);
   return (

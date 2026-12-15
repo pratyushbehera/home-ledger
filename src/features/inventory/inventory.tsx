@@ -13,7 +13,7 @@ const attributes = [
   ["condition", "Condition", 40],
 ] as const;
 
-function ItemForm({
+export function ItemForm({
   item,
   home,
   rooms,
@@ -145,7 +145,14 @@ export function Inventory({
   const categories = [
     ...new Set(items.flatMap((i) => (i.category ? [i.category] : []))),
   ].sort();
-  const visible = selectItems(items, byId, filters, home.locale);
+  const [archived, setArchived] = useState(false);
+  const current = items.filter((i) => i.status !== "archived");
+  const visible = selectItems(
+    archived ? items.filter((i) => i.status === "archived") : current,
+    byId,
+    filters,
+    home.locale,
+  );
   const money = new Intl.NumberFormat(home.locale, {
     style: "currency",
     currency: home.currency,
@@ -165,6 +172,21 @@ export function Inventory({
         <Boxes aria-hidden />
         Items · {items.length}
       </h2>
+      <div className="flex flex-wrap gap-2">
+        {["Current", "Archived"].map((label, index) => (
+          <button
+            key={label}
+            className="rounded-xl px-4 aria-pressed:bg-brand aria-pressed:text-white"
+            aria-pressed={archived === Boolean(index)}
+            onClick={() => {
+              setArchived(Boolean(index));
+              update(initial);
+            }}
+          >
+            {label} ({index ? items.length - current.length : current.length})
+          </button>
+        ))}
+      </div>
       <details ref={add}>
         <summary className="rounded-xl bg-brand px-4 text-white">
           Add an item
@@ -174,6 +196,7 @@ export function Inventory({
           rooms={rooms}
           onSaved={() => {
             update(initial);
+            setArchived(false);
             announce("Item added.");
             if (add.current) add.current.open = false;
           }}
@@ -248,59 +271,75 @@ export function Inventory({
             </button>
           </div>
           {visible.slice(0, limit).map((item) => (
-            <details key={item.id} className="asset">
-              <summary>
-                <span>
-                  {item.name} · {byId.get(item.room_id ?? "") ?? "Unassigned"}
-                </span>
-                <ChevronDown aria-hidden size={18} />
-                <span className="col-span-2 text-sm text-muted font-normal">
-                  {[item.category, item.brand, item.model, item.serial]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </summary>
-              <dl className="grid gap-2 py-3 text-sm">
-                {[
-                  [
-                    "Purchase price",
-                    item.price_minor === null
-                      ? "Unknown"
-                      : money.format(item.price_minor / 100),
-                  ],
-                  [
-                    "Purchase date",
-                    item.purchased_on
-                      ? date.format(new Date(item.purchased_on))
-                      : "Unknown",
-                  ],
-                  ["Retailer", item.retailer],
-                  ["Condition", item.condition],
-                  ["Notes", item.notes],
-                ].map(
-                  ([label, value]) =>
-                    value && (
-                      <div key={label}>
-                        <dt className="font-semibold">{label}</dt>
-                        <dd className="whitespace-pre-wrap">{value}</dd>
-                      </div>
-                    ),
-                )}
-              </dl>
-              <details key={JSON.stringify(item)}>
-                <summary>Edit item</summary>
-                <ItemForm
-                  item={item}
-                  home={home}
-                  rooms={rooms}
-                  onSaved={() => {
-                    update(initial);
-                    announce("Changes saved.");
-                  }}
-                />
+            <article key={item.id} className="asset">
+              <details>
+                <summary>
+                  <span>
+                    {item.name} · {byId.get(item.room_id ?? "") ?? "Unassigned"}
+                  </span>
+                  <ChevronDown aria-hidden size={18} />
+                  <span className="col-span-2 text-sm text-muted font-normal">
+                    {[
+                      item.status === "repair" ? "Under repair" : null,
+                      item.category,
+                      item.brand,
+                      item.model,
+                      item.serial,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                </summary>
+
+                <dl className="grid gap-2 py-3 text-sm">
+                  {[
+                    [
+                      "Purchase price",
+                      item.price_minor === null
+                        ? "Unknown"
+                        : money.format(item.price_minor / 100),
+                    ],
+                    [
+                      "Purchase date",
+                      item.purchased_on
+                        ? date.format(new Date(item.purchased_on))
+                        : "Unknown",
+                    ],
+                    ["Retailer", item.retailer],
+                    ["Condition", item.condition],
+                    ["Notes", item.notes],
+                  ].map(
+                    ([label, value]) =>
+                      value && (
+                        <div key={label}>
+                          <dt className="font-semibold">{label}</dt>
+                          <dd className="whitespace-pre-wrap">{value}</dd>
+                        </div>
+                      ),
+                  )}
+                </dl>
+                <details key={JSON.stringify(item)}>
+                  <summary>Edit item</summary>
+                  <ItemForm
+                    item={item}
+                    home={home}
+                    rooms={rooms}
+                    onSaved={() => {
+                      update(initial);
+                      announce("Changes saved.");
+                    }}
+                  />
+                </details>
+                {children(item)}
               </details>
-              {children(item)}
-            </details>
+              <a
+                className="inline-block"
+                aria-label={"Open passport for " + item.name}
+                href={"/items/" + item.id}
+              >
+                Open passport
+              </a>
+            </article>
           ))}
           {visible.length > limit && (
             <button
