@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@theme {
+  --color-paper: #faf8f3;
+  --color-ink: #172d29;
+  --color-muted: #50645f;
+  --color-brand: #07594f;
+  --color-line: #dce4df;
+  --color-due: #854000;
+  --color-late: #982d28;
+}
+body {
+  @apply bg-paper text-ink font-sans tabular-nums;
+  overflow-wrap: anywhere;
+}
+header {
+  @apply flex items-center justify-between px-4 h-18 border-b border-line bg-white;
+}
+.brand {
+  @apply flex items-center gap-2 font-bold text-xl tracking-tight text-brand;
+}
+nav {
+  @apply fixed z-10 bottom-0 inset-x-0 flex justify-around bg-white border-t border-line p-2;
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+button {
+  @apply cursor-pointer min-h-11;
+}
+:focus-visible {
+  @apply outline-3 outline-offset-2 outline-brand;
+}
+nav button,
+.action {
+  @apply flex items-center justify-center gap-2 rounded-xl px-4 font-semibold;
+}
+nav button {
+  @apply flex-col py-2 text-sm text-muted gap-1;
+}
+nav button:hover,
+nav button[aria-current],
+.icon {
+  @apply bg-teal-50 text-brand;
+}
+main {
+  @apply mx-auto max-w-4xl px-4 pt-6 pb-32;
+}
+h1 {
+  @apply text-[28px] leading-[34px] font-bold tracking-tight;
+}
+h2 {
+  @apply text-xl font-semibold tracking-tight;
+}
+.hero {
+  @apply relative overflow-hidden isolate rounded-3xl bg-brand text-white p-6 mb-8;
+}
+.hero h2 {
+  @apply text-3xl;
+}
+.house {
+  @apply absolute right-0 bottom-0 w-2/5 -z-10;
+}
+.action {
+  @apply bg-white text-brand hover:bg-teal-50;
+}
+.icon {
+  @apply grid place-items-center size-12 rounded-xl border border-line;
+}
+.status {
+  @apply rounded-full text-sm px-3 py-1 font-medium;
+}
+.late {
+  @apply text-late bg-red-50;
+}
+.due {
+  @apply text-due bg-amber-50;
+}
+.ok {
+  @apply text-brand bg-teal-50;
+}
+.search {
+  @apply flex items-center gap-3 px-4 mt-4 rounded-xl border border-muted bg-white;
+}
+.search input {
+  @apply min-w-0 w-full min-h-12;
+}
+@media (max-width: 540px) {
+  .hero {
+    padding-bottom: 100px;
+  }
+  .house {
+    width: 65%;
+    max-height: 145px;
+  }
+}
+@media (min-width: 768px) {
+  header {
+    padding-inline: 2rem;
+  }
+  body {
+    padding-left: 12rem;
+  }
+  header {
+    margin-left: -12rem;
+  }
+  nav {
+    @apply left-0 top-18 bottom-0 w-48 flex-col justify-start border-t-0 border-r p-4 gap-2;
+  }
+  nav button {
+    @apply flex-row justify-start gap-3 text-base;
+  }
+  main {
+    @apply px-8 pt-10;
+  }
+  .hero {
+    @apply p-10;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

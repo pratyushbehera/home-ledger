@@ -12,3 +12,6 @@ supabase/.branches/
 .DS_Store
 *.pem
 *.key
+
+*.tsbuildinfo
+next-env.d.ts

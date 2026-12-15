@@ -2,5 +2,6 @@
 | Stage | State | Evidence |
 |---|---|---|
 | Understand | Planning deliverables complete, user validation pending | [Research and hypotheses](../codex-evidence/01-understand.md) |
-| Plan | Draft complete, awaiting owner review | [Decisions](../codex-evidence/02-plan.md) |
-| Build, Test, Review, Document, Ship, Automate | Not started as delivery stages | Planning docs only. No app, workflows, PRs or release. |
+| Plan | Approved | [Decisions](../codex-evidence/02-plan.md) |
+| Build | B0 foundation | [Implementation](../codex-evidence/03-build.md) |
+| Test, Review, Document, Ship, Automate | Release stages pending | Foundation checks only. No hosted run. |

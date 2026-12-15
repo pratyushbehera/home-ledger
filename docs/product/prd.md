@@ -1,5 +1,5 @@
 # Product requirements · proposed v1
-15 Dec 2026 · Decision requested before development · release 03 Jan 2027
+15 Dec 2026 · Plan approved · release 03 Jan 2027
 
 **Promise.** When a technician arrives, find the correct appliance, its serial number, recorded coverage dates and proof of purchase on a phone. After service, record what happened and when to act again. Start with one owner in one home. See [personas](personas.md), [journeys](user-journeys.md) and [market evidence](competitor-research.md).
 

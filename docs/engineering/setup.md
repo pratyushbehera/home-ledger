@@ -1,8 +1,22 @@
-# Development prerequisites · planned
-There is no application to run yet. Node 24.13.1, npm 11.18.0 and Git were available during planning. Docker and Supabase CLI were absent from PATH.
+# Run the foundation
+Use Node 24 and npm. Tested locally with Node 24.13.1 and npm 11.18.0. No environment variables or cloud accounts required for the read-only sample.
 
-After approval, scaffold into a temporary sibling within the workspace and merge selectively to preserve docs. Pin dependencies and CLI, commit lockfile and migrations. Provide a Docker-compatible runtime, local Supabase stack and local email capture. Copy .env.example to ignored .env.local and fill only local URL, publishable key and application origin. Add server-only admin configuration only when required. Never paste secrets into chat.
+```sh
+npm ci
+npm run dev
+```
 
-Target fresh checkout sequence after implementation — npm ci, npx supabase start, configure local values, npx supabase db reset against disposable local data only, npm run dev. Verify code login through local mailbox and seed synthetic examples. Replace this proposed sequence with tested commands and exact local ports before release.
+Visit http://localhost:3000. Stop with Ctrl+C. For production verification run these steps from the repository root.
 
-Hosted release needs authorized GitHub repository and Actions, Supabase project with private buckets, configured email delivery, approved redirect origins and Vercel project or equivalent. Verify quotas and backup options. No AI vendor or payment required by the proposed MVP.
+```sh
+npm run check
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+Check runs lint, Next route generation, strict type checking, Vitest and a production build. Browser tests start and stop a production server at 127.0.0.1:3100. Rebuild after changes. On Linux add --with-deps to the browser installation command. To browse the production build separately use npm start.
+
+## Later milestones
+B1 requires a Docker-compatible runtime and Supabase CLI, both absent from PATH during B0. Configure a local email capture service and put local URL, publishable key and application origin in ignored .env.local using .env.example. Never put admin keys in public variables.
+
+Hosted release requires approved GitHub publication, Supabase project with private buckets, configured email delivery, redirect origins and Vercel project or equivalent. Verify quotas, costs and backup options before launch.

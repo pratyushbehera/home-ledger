@@ -1,6 +1,6 @@
 # Handoff · 15 Dec 2026
-**Stop here until the owner approves Stage 3.** No feature implementation. Main began without commits or remote. Existing instructions, README, environment template, ignore rules and product notes retained in baseline.
+Build approved. B0 adds the local Next.js foundation on feat/foundation. Origin configured as requested. No pushes, external publication or paid services authorized. Check current branch and log before continuing.
 
-Review [scope](../product/feature-prioritization.md), [requirements](../product/prd.md), [stack](../architecture/overview.md) and [dates](roadmap.md). Decisions proposed for review include one owner, one currency, email OTP, manual entry, in-app reminders and no AI processing at launch. Validate retrieval with users when available.
+Read [setup](../engineering/setup.md) and [build evidence](../codex-evidence/03-build.md). The preview uses synthetic data and local UI state. No authentication, database, real records or backend yet. Remove or isolate preview data before introducing private views.
 
-Next after approval is [B0](backlog.md) on a local feature branch. Verify Git status and log first. Preserve docs during scaffold. Node and npm available. Resolve local container runtime and CLI before B1. No application checks have run. See [planning evidence](../codex-evidence/02-plan.md). No external publishing or paid services authorized.
+Next is B1 in the [backlog](backlog.md). Resolve Docker and Supabase CLI, add migrations, test two-owner isolation and implement verified email code access. Preserve manual entry, one owner and in-app reminders. Revisit [ADR 001](../architecture/decisions/001-platform.md) after the first private read.

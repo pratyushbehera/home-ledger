@@ -1,5 +1,5 @@
 # Delivery calendar · IST
-One developer with Codex. Dates are targets. Both planning stages drafted on Dec 15. Every build day includes tests, evidence and handoff updates. No build until approval.
+One developer with Codex. Dates are targets. Both planning stages drafted on Dec 15. Every build day includes tests, evidence and handoff updates. Build approved 15 Dec 2026.
 
 | Date | Work and exit condition |
 |---|---|
