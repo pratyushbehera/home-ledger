@@ -7,3 +7,4 @@
 - Added editable inventory, optional purchase records, currency locking, search, room and category filters and sorting.
 - Added private digital asset passports, serial copying, dated repair history and reversible archiving.
 - 16 Dec 2026 · Added private passport attachments, image previews, PDF downloads, retry protection and confirmed removal.
+- 16 Dec 2026 · Added separate standard and extended warranties with provider details, date validation and in-app expiry reminders.

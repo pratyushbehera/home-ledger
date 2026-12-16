@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Private document vault** — Email codes, private rooms, editable inventory, purchase records, private attachments and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Warranty management** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -26,3 +26,8 @@ Choose **Mark under repair** and later **Return to active** to record a repair i
 In a signed-in passport, choose Invoice, Warranty or Photo, select a JPEG, PNG or plain PDF, then **Upload file**. Use up to five files of 5 MiB each. Images are re-encoded and can be previewed. PDFs are downloaded as attachments. Encrypted or interactive documents may be rejected. Retry a lost connection without changing the selected file. Delete only after confirming permanent removal.
 
 The server requires qpdf and local Supabase Storage. See [setup and upgrade instructions](docs/engineering/setup.md).
+
+## Warranties
+Open a passport and add standard or extended coverage. Each record requires an end date. You can include the provider, support contact, policy number and start date. Add proof separately in the vault. Removing a warranty leaves its files intact.
+
+The signed-in home page lists warranties ending today through 30 days ahead, soonest first, using your household time zone. Select a reminder to open that warranty. Archived items keep their records without reminders. Expired dates remain on the passport. Reminders are in-app and refresh on page load.

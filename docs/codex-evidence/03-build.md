@@ -49,3 +49,10 @@ Find the vault commit with `git log -1 -- supabase/migrations/20261216000100_vau
 - Initial types rejected the subprocess environment and link lookup. Corrected the restricted environment and HTML anchor type. The first upload test returned 404 because the internal server origin differed from the browser. Configured APP_ORIGIN explicitly for Playwright and reran.
 - npm run check passed lint, types, eight Vitest cases and the production build. npm run test:e2e passed three preview tests. npm run test:auth passed nine cases across desktop Chromium, mobile WebKit and 320px Chromium.
 - Tested rejected active content, metadata removal, decoded preview, unchanged PDF bytes, retry, concurrent quota enforcement, signed-out and cross-owner access, direct Storage denial and cleanup of metadata and objects. Hosted result is indexed in [Actions](https://github.com/pratyushbehera/home-ledger/actions).
+
+## B6 · 16 Dec 2026
+Find the commit via `git log -1 -- supabase/migrations/20261216000200_warranties.sql`. Added independent editable coverage records and linked in-app reminders. See [warranty logic](../../src/features/warranty/model.ts) and [integration tests](../../tests/e2e/auth.spec.ts).
+
+- Applied the additive migration with npx supabase migration up --local. Verified rejection of duplicate types, missing or reversed end dates, foreign asset binding and cross-owner reads and writes.
+- npm run check passed lint, strict types, 11 Vitest tests and production build. Boundary cases included leap day, day 30 vs 31, future starts, missing records and household timezone differences. Reran lint and typecheck after extending browser coverage.
+- npm run test:e2e passed three preview cases. npm run test:auth passed nine integration cases across desktop Chromium, mobile WebKit and 320px Chromium. Included reminder navigation, archive suppression, restoration, editing and removing a warranty without affecting the other. Hosted runs are indexed by commit in [Actions](https://github.com/pratyushbehera/home-ledger/actions).

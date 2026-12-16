@@ -2,7 +2,7 @@ import type { clientForRequest } from "./household";
 export async function loadRows(
   db: Awaited<ReturnType<typeof clientForRequest>>,
   homeId: string,
-  table: "rooms" | "assets" | "lifecycle",
+  table: "rooms" | "assets" | "lifecycle" | "warranties",
   columns: string,
   assetId?: string,
 ) {
@@ -12,7 +12,13 @@ export async function loadRows(
       .from(table)
       .select(columns)
       .eq("home_id", homeId)
-      .order(table === "lifecycle" ? "version" : "name")
+      .order(
+        table === "lifecycle"
+          ? "version"
+          : table === "warranties"
+            ? "ends_on"
+            : "name",
+      )
       .order("id")
       .range(offset, offset + 499);
     if (assetId) query.eq("asset_id", assetId);

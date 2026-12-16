@@ -1,3 +1,5 @@
+import { Warranties } from "../../../features/warranty/coverage";
+import { details } from "../../../features/warranty/model";
 import { Vault } from "../../../features/vault/vault";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -31,7 +33,8 @@ export default async function Passport({
   if (error) throw Error("Unable to load passport");
   if (!data) notFound();
   const item = itemRow.parse(data);
-  const [locations, history, documents] = await Promise.all([
+  const [policies, locations, history, documents] = await Promise.all([
+    loadRows(db, home.id, "warranties", details, id),
     loadRows(db, home.id, "rooms", "id,name"),
     loadRows(
       db,
@@ -99,6 +102,12 @@ export default async function Passport({
           )}
         </div>
       </div>
+      <Warranties
+        asset={id}
+        rows={policies}
+        today={calendarDay(home.timezone)}
+        locale={home.locale}
+      />
       <Vault
         asset={id}
         files={documents.data}

@@ -26,3 +26,6 @@ The [inventory migration](../../supabase/migrations/20261215000300_inventory.sql
 
 ## B5 vault
 The [vault migration](../../supabase/migrations/20261216000100_vault.sql) binds documents to the asset and home together. The private object key is home UUID / asset UUID / document UUID. A server-only reservation locks the asset and counts all five slots including unfinished writes. A home-scoped request UUID, content digest and document kind identify retries. Only ready metadata is readable. Deletion hides a row before removing the object and then deletes the row. Parent deletion requires prior document cleanup.
+
+## B6 warranty coverage
+The [warranty migration](../../supabase/migrations/20261216000200_warranties.sql) enforces one record per home, asset and coverage type. The composite foreign key enforces asset ownership within the home. RLS limits reads and mutations to owners and grants limit updates to provider details and calendar dates. An end date is mandatory. Coverage status is computed from the household date on render. The home page reads only the asset ID, type and dates for reminders.

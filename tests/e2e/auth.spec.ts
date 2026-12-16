@@ -124,6 +124,51 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
       .error?.code,
   ).toBe("23514");
   const assetId = item.data.id;
+  const policy = {
+    asset_id: assetId,
+    home_id: a.home.id,
+    kind: "standard",
+    provider: "Example Care",
+    ends_on: "2030-01-01",
+  };
+  const own = () => a.client.from("warranties");
+  const foreign = () => b.client.from("warranties");
+  expect((await api().from("warranties").select()).error?.code).toBe("42501");
+  expect((await foreign().insert(policy)).error?.code).toBe("42501");
+  expect(
+    (await foreign().insert({ ...policy, home_id: b.home.id })).error?.code,
+  ).toBe("23503");
+  expect(
+    (await own().insert({ ...policy, starts_on: "2030-01-02" })).error?.code,
+  ).toBe("23514");
+  expect((await own().insert({ ...policy, ends_on: null })).error?.code).toBe(
+    "23502",
+  );
+  expect((await own().insert(policy)).error).toBeNull();
+  expect((await own().insert(policy)).error?.code).toBe("23505");
+  expect(
+    (await own().insert({ ...policy, kind: "extended" })).error,
+  ).toBeNull();
+  expect((await foreign().select().eq("asset_id", assetId)).data).toEqual([]);
+  expect(
+    (
+      await foreign()
+        .update({ provider: "Changed" })
+        .eq("asset_id", assetId)
+        .select()
+    ).data,
+  ).toEqual([]);
+  expect(
+    (await foreign().delete().eq("asset_id", assetId).select()).data,
+  ).toEqual([]);
+  expect(
+    (await own().update({ home_id: b.home.id }).eq("asset_id", assetId)).error
+      ?.code,
+  ).toBe("42501");
+  expect((await own().select("provider").eq("asset_id", assetId)).data).toEqual(
+    [{ provider: policy.provider }, { provider: policy.provider }],
+  );
+
   const edit = (changes: Record<string, unknown>) =>
     a.client.from("assets").update(changes).eq("id", assetId).select().single();
   expect((await edit({ purchased_on: "2999-01-01" })).error?.code).toBe(
@@ -272,7 +317,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
 }) => {
   api();
   const address = email();
-  test.setTimeout(60000);
+  test.setTimeout(90000);
   await page.goto("/home");
   await page.getByLabel("Email address").fill(address);
   await page.getByText("Send code").click();
@@ -409,6 +454,34 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await expect(
     page.getByText(/Copied\.|Select the serial number/),
   ).toBeVisible();
+  const standard = page.locator("#standard");
+  const extended = page.locator("#extended");
+  const today = new Date().toISOString().slice(0, 10);
+  await expect(standard.getByText("Unknown")).toBeVisible();
+  await standard.getByText("Add standard warranty").click();
+  await standard.getByLabel("Provider").fill("Example Care");
+  await standard.getByLabel("Support phone or email").fill("care@example.test");
+  await standard.getByLabel("Policy number").fill("TEST-01");
+  await standard.getByLabel("Start date").fill("2099-01-01");
+  await standard.getByLabel("End date").fill(today);
+  await standard.getByText("Save standard warranty").click();
+  await expect(standard.getByRole("status")).toContainText("on or after");
+  await standard.getByLabel("Start date").fill(today);
+  await standard.getByText("Save standard warranty").click();
+  await expect(standard.getByText("Ends today", { exact: true })).toBeVisible();
+  await extended.getByText("Add extended warranty").click();
+  await extended.getByLabel("End date").fill("2001-01-01");
+  await extended.getByText("Save extended warranty").click();
+  await expect(extended.getByText("Expired")).toBeVisible();
+  await page.reload();
+  await expect(standard).toContainText("care@example.test");
+  await expect(standard).toContainText("TEST-01");
+  await extended.getByText("Edit extended warranty").click();
+  await extended.getByLabel("End date").fill("2099-12-31");
+  await extended.getByLabel("Start date").fill("2099-01-01");
+  await extended.getByText("Save extended warranty").click();
+  await expect(extended.getByText("Upcoming")).toBeVisible();
+  await expect(standard.getByText("Ends today", { exact: true })).toBeVisible();
   await page.getByText("Mark under repair").click();
   await expect(page.getByText("Repair started")).toBeVisible();
   await page.getByText("Return to active").click();
@@ -420,6 +493,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(1);
   await expect(page.locator(".asset")).toContainText("Fan 2");
+  await expect(page.getByText("Expiring warranties")).toHaveCount(0);
   await page.getByRole("button", { name: "Archived (1)" }).click();
   await asset.locator("summary").first().click();
   await asset.getByText("Open passport").click();
@@ -445,6 +519,18 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   ).toEqual([]);
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  const reminders = page.getByRole("region", { name: "Warranty reminders" });
+  await expect(reminders.getByRole("link")).toHaveCount(1);
+  await reminders.getByText(/Standard warranty · Ends today/).click();
+  await expect(page).toHaveURL(passport + "#standard");
+  await standard.getByText("Edit standard warranty").click();
+  page.once("dialog", (d) => d.accept());
+  await standard.getByText("Remove standard warranty").click();
+  await expect(standard.getByText("Unknown")).toBeVisible();
+  await expect(extended.getByText("Upcoming")).toBeVisible();
+  await page.getByText("Back to inventory").click();
+  await expect(page.locator(".asset")).toHaveCount(2);
+  await expect(reminders).toHaveCount(0);
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goBack();

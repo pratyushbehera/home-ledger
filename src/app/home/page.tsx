@@ -1,3 +1,6 @@
+import { Reminders } from "../../features/warranty/coverage";
+import { columns } from "../../features/warranty/model";
+import { calendarDay } from "../../features/inventory/model";
 import { loadRows } from "../../lib/load-rows";
 import { roomRow, itemRow } from "../../features/inventory/model";
 import { redirect } from "next/navigation";
@@ -10,7 +13,8 @@ export default async function Home() {
   if (!home) redirect("/setup");
   const db = await clientForRequest();
   const homeId = home.id;
-  const [rooms, items] = await Promise.all([
+  const [policies, rooms, items] = await Promise.all([
+    loadRows(db, homeId, "warranties", columns),
     loadRows(db, homeId, "rooms", "id,name"),
     loadRows(
       db,
@@ -19,6 +23,8 @@ export default async function Home() {
       "id,name,room_id,status,lifecycle_version,created_at,category,brand,model,serial,purchased_on,price_minor,retailer,condition,notes",
     ),
   ]);
+  const inventory = itemRow.array().parse(items);
+  const locations = roomRow.array().parse(rooms);
   return (
     <main className="account dashboard">
       <p>HomeLedger</p>
@@ -34,11 +40,14 @@ export default async function Home() {
           {home.currency} · {home.locale} · {home.timezone}
         </p>
       </div>
-      <Manager
-        home={home}
-        rooms={roomRow.array().parse(rooms)}
-        items={itemRow.array().parse(items)}
+      <Reminders
+        items={inventory}
+        rooms={locations}
+        rows={policies}
+        locale={home.locale}
+        today={calendarDay(home.timezone)}
       />
+      <Manager home={home} rooms={locations} items={inventory} />
       <form action={signOut}>
         <button className="primary">Sign out</button>
       </form>
