@@ -20,6 +20,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y qpdf
       - run: npm ci
       - run: npm run db:start > /dev/null
       - run: npm run db:env

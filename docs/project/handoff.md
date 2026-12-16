@@ -1,6 +1,6 @@
-# Handoff · 15 Dec 2026
-B4 extends B3 on feat/asset-passport. The owner authorized B4 merge and push. Verify Git state and hosted checks before resuming. Preserve the existing AGENTS.md edit.
+# Handoff · 16 Dec 2026
+B5 on feat/document-vault adds the private vault. The owner authorized the B5 merge and push. Check remote history and CI before continuing. Preserve the pre-existing AGENTS.md edit.
 
-Use [local setup](../engineering/setup.md). Apply pending migrations on existing local stacks with `npx supabase migration up --local`. Open a private passport from /home. The public sample is separate. Use only synthetic data.
+Read [setup](../engineering/setup.md) for Storage, APP_ORIGIN, qpdf and server-only secrets. Existing local stack upgraded without reset. Use synthetic files only. [Security notes](../architecture/security.md) describe pre-release requirements including upload rate limits, qpdf runtime support and scheduled cleanup for inactive assets.
 
-Next is B5 private proof storage. Enable local Storage, implement verified uploads, retries, private downloads and deletion. Add the proof shortcut to /items/[id] and test two owners. Warranty and service data belong to B6 and B7. Exclude archived assets from future reminders and extend currency locking before adding service costs. Permanent deletion requires the later purge workflow.
+Next is B6. Add standard and extended warranty records to the passport with independent dates, household calendar boundaries and owner isolation. Do not infer coverage from an uploaded warranty document.

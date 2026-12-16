@@ -1,3 +1,4 @@
+import { Vault } from "../../../features/vault/vault";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { BookOpen, History } from "lucide-react";
@@ -30,7 +31,7 @@ export default async function Passport({
   if (error) throw Error("Unable to load passport");
   if (!data) notFound();
   const item = itemRow.parse(data);
-  const [locations, history] = await Promise.all([
+  const [locations, history, documents] = await Promise.all([
     loadRows(db, home.id, "rooms", "id,name"),
     loadRows(
       db,
@@ -39,7 +40,14 @@ export default async function Passport({
       "previous_status,next_status,reason,effective_on,version",
       id,
     ),
+    db
+      .from("documents")
+      .select("id,kind,mime,bytes,created_at")
+      .eq("home_id", home.id)
+      .eq("asset_id", id)
+      .order("created_at", { ascending: false }),
   ]);
+  if (documents.error) throw Error("Could not load documents");
   const rooms = roomRow.array().parse(locations);
   const events = eventRow.array().parse(history);
   const date = new Intl.DateTimeFormat(home.locale, {
@@ -91,6 +99,12 @@ export default async function Passport({
           )}
         </div>
       </div>
+      <Vault
+        asset={id}
+        files={documents.data}
+        locale={home.locale}
+        zone={home.timezone}
+      />
       <section>
         <h2>Product and purchase</h2>
         <dl className="grid gap-3 sm:grid-cols-2">

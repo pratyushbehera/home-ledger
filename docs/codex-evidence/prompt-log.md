@@ -10,3 +10,5 @@
 15 Dec 2026 · B3 · Implement asset inventory, verify isolation, run all tests, commit, merge to main, push and check hosted CI.
 
 15 Dec 2026 · B4 · Build private asset passports with repair, archive and restore history. Verify owner isolation and all tests. Commit, merge, publish and verify GitHub Actions.
+
+16 Dec 2026 · B5 · Add private passport uploads, image previews, PDF downloads and removal. Test isolation and all suites, merge and publish, then verify hosted CI.

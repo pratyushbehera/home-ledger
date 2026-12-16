@@ -1,3 +1,5 @@
+import { samplePdf } from "../files";
+import sharp from "sharp";
 import axe from "axe-core";
 import { test, expect } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
@@ -455,4 +457,170 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await expect(page.getByLabel("Email address")).toBeVisible();
   await page.goto("/home");
   await expect(page.getByLabel("Email address")).toBeVisible();
+});
+
+test("private vault validates, previews, retries, isolates and deletes files", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(90000);
+  api();
+  async function login(tab: import("@playwright/test").Page) {
+    const address = email();
+    await tab.goto("/login");
+    await tab.getByLabel("Email address").fill(address);
+    await tab.getByText("Send code").click();
+    await tab.getByLabel("Six-digit code").fill(await code(address));
+    await tab.getByText("Verify code").click();
+    await tab.getByLabel("Household name").fill("Test vault");
+    await tab.getByText("Create home").click();
+    await tab.getByText("Add an item").click();
+    await tab.getByLabel("Item name").fill("Fridge");
+    await tab.getByRole("button", { name: "Save item" }).click();
+    await tab.getByText("Open passport").click();
+    await expect(tab.getByText("Upload file")).toBeVisible();
+  }
+  await login(page);
+  const endpoint = page.url() + "/documents";
+  const origin = new URL(endpoint).origin;
+  const headers = {
+    "x-vault": "1",
+    origin,
+    "x-kind": "Invoice",
+    "content-type": "application/pdf",
+    "x-request-id": crypto.randomUUID(),
+  };
+  const pdf = samplePdf();
+  const upload = (data: Buffer, requestId = crypto.randomUUID()) =>
+    page.request.post(endpoint, {
+      headers: { ...headers, "x-request-id": requestId },
+      data,
+    });
+  expect((await upload(samplePdf(true))).status()).toBe(415);
+  const vault = page.locator("#vault");
+  const file = vault.getByLabel("Choose file");
+  const png = await sharp({
+    create: { width: 24, height: 20, channels: 3, background: "green" },
+  })
+    .png()
+    .toBuffer();
+  await file.setInputFiles({
+    name: "example.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await vault.getByText("Upload file").click();
+  await expect(vault.getByText("File saved.")).toBeVisible();
+  await vault.getByText("Preview", { exact: true }).click();
+  await expect
+    .poll(() =>
+      vault.locator("img").evaluate((el: HTMLImageElement) => el.naturalWidth),
+    )
+    .toBe(24);
+  await vault.getByLabel("Document type").selectOption("Warranty");
+  await file.setInputFiles({
+    name: "example.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf,
+  });
+  const sending = page.waitForRequest(
+    (r) => r.url() === endpoint && r.method() === "POST",
+  );
+  await vault.getByText("Upload file").click();
+  const sent = await sending;
+  const link = vault.getByText("Download PDF");
+  await expect(link).toBeVisible();
+  const replay = await page.request.post(endpoint, {
+    headers: {
+      ...headers,
+      "x-kind": "Warranty",
+      "x-request-id": sent.headers()["x-request-id"],
+    },
+    data: pdf,
+  });
+  expect(replay.status()).toBe(200);
+  await page.reload();
+  await expect(vault.locator("article")).toHaveCount(2);
+  const path = await link.getAttribute("href");
+  if (!path) throw Error("Missing download");
+  // Only the local test process inspects object presence. All access checks below use unprivileged clients.
+  if (url !== "http://127.0.0.1:54321" || !process.env.SUPABASE_SECRET_KEY)
+    throw Error("Local storage fixture required");
+  const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, {
+    auth: { persistSession: false },
+  });
+  const fileId = new URL(path, origin).searchParams.get("file");
+  const { data: record, error } = await admin
+    .from("documents")
+    .select("home_id,asset_id,id")
+    .eq("id", fileId)
+    .single();
+  if (error) throw error;
+  const folder = record.home_id + "/" + record.asset_id;
+  const object = folder + "/" + fileId;
+  const bucket = admin.storage.from("vault");
+  expect((await bucket.download(object)).error).toBeNull();
+  const stranger = await owner("Other vault");
+  expect(
+    (await stranger.client.from("documents").select("id").eq("id", fileId))
+      .data,
+  ).toEqual([]);
+  for (const client of [api(), stranger.client]) {
+    const raw = client.storage.from("vault");
+    expect((await raw.download(object)).data).toBeNull();
+    expect((await raw.list(folder)).data ?? []).toEqual([]);
+    expect(
+      (
+        await raw.upload(folder + "/" + crypto.randomUUID(), pdf, {
+          contentType: "application/pdf",
+        })
+      ).error,
+    ).toBeTruthy();
+    expect(
+      (await client.from("documents").insert({ asset_id: record.asset_id }))
+        .error?.code,
+    ).toBe("42501");
+  }
+  const response = await page.request.get(path);
+  expect(response.headers()["content-disposition"]).toContain("attachment");
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(await response.body()).toEqual(pdf);
+  const second = await browser.newPage();
+  try {
+    expect((await second.request.get(path)).status()).toBe(404);
+    await login(second);
+    expect((await second.request.get(path)).status()).toBe(404);
+    expect((await second.request.delete(path, { headers })).status()).toBe(404);
+    expect(
+      (await second.request.post(endpoint, { headers, data: pdf })).status(),
+    ).toBe(404);
+  } finally {
+    await second.close();
+  }
+  const attempts = await Promise.all(
+    Array.from({ length: 4 }, () => upload(pdf)),
+  );
+  expect(attempts.map((r) => r.status()).sort()).toEqual([201, 201, 201, 409]);
+  await page.reload();
+  await expect(vault.locator("article")).toHaveCount(5);
+  page.once("dialog", (d) => d.accept());
+  await vault
+    .locator("article")
+    .filter({ hasText: "Warranty" })
+    .getByText("Delete")
+    .click();
+  await expect(vault.locator("article")).toHaveCount(4);
+  expect((await page.request.get(path)).status()).toBe(404);
+  for (const href of await vault
+    .locator("a")
+    .evaluateAll((nodes) => nodes.map((a) => (a as HTMLAnchorElement).href))) {
+    expect((await page.request.delete(href, { headers })).ok()).toBeTruthy();
+  }
+  await page.reload();
+  await expect(vault.locator("article")).toHaveCount(0);
+  expect((await bucket.list(folder)).data).toEqual([]);
+  expect(
+    (await admin.from("documents").select("id").eq("asset_id", record.asset_id))
+      .data,
+  ).toEqual([]);
 });

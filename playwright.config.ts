@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   use: { baseURL },
   webServer: {
+    env: { APP_ORIGIN: baseURL },
     command: "npm start -- --hostname 127.0.0.1 --port 3100",
     url: baseURL,
   },

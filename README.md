@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Digital asset passports** — Email codes, private rooms, editable inventory, purchase details, search and filters and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Private document vault** — Email codes, private rooms, editable inventory, purchase records, private attachments and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -21,3 +21,8 @@ Expand an item to edit it or move it. Search by name, room, brand, model or seri
 Select **Open passport** on a signed-in inventory result to see the room, serial, product details, purchase and dated history. Copy the serial during a service call or select the text manually. **Edit item details** fills in missing information.
 
 Choose **Mark under repair** and later **Return to active** to record a repair interval. To close an item, choose **Archive item**, supply a reason and a date, then confirm. The date must fall between the latest status change or purchase and today in your household time zone. Find the item under **Archived** and use **Restore item** on its passport to return it to active inventory. All previous events remain visible.
+
+## Document vault
+In a signed-in passport, choose Invoice, Warranty or Photo, select a JPEG, PNG or plain PDF, then **Upload file**. Use up to five files of 5 MiB each. Images are re-encoded and can be previewed. PDFs are downloaded as attachments. Encrypted or interactive documents may be rejected. Retry a lost connection without changing the selected file. Delete only after confirming permanent removal.
+
+The server requires qpdf and local Supabase Storage. See [setup and upgrade instructions](docs/engineering/setup.md).

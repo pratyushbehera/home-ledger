@@ -7,6 +7,7 @@ const status = parseEnv(
 );
 if (
   status.API_URL !== "http://127.0.0.1:54321" ||
+  !status.SECRET_KEY?.startsWith("sb_secret_") ||
   !status.PUBLISHABLE_KEY?.startsWith("sb_publishable_")
 ) {
   throw new Error("Start local Supabase on the default ports first.");
@@ -16,6 +17,7 @@ writeFileSync(
   [
     "NEXT_PUBLIC_SUPABASE_URL=" + status.API_URL,
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=" + status.PUBLISHABLE_KEY,
+    "SUPABASE_SECRET_KEY=" + status.SECRET_KEY,
     "APP_ORIGIN=http://localhost:3000",
     "",
   ].join("\n"),

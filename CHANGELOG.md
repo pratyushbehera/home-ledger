@@ -6,3 +6,4 @@
 - Added private rooms, name-only items, moves, unassigned search and locale and time zone settings.
 - Added editable inventory, optional purchase records, currency locking, search, room and category filters and sorting.
 - Added private digital asset passports, serial copying, dated repair history and reversible archiving.
+- 16 Dec 2026 · Added private passport attachments, image previews, PDF downloads, retry protection and confirmed removal.
