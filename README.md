@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Warranty management** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Maintenance and repairs** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -31,3 +31,10 @@ The server requires qpdf and local Supabase Storage. See [setup and upgrade inst
 Open a passport and add standard or extended coverage. Each record requires an end date. You can include the provider, support contact, policy number and start date. Add proof separately in the vault. Removing a warranty leaves its files intact.
 
 The signed-in home page lists warranties ending today through 30 days ahead, soonest first, using your household time zone. Select a reminder to open that warranty. Archived items keep their records without reminders. Expired dates remain on the passport. Reminders are in-app and refresh on page load.
+
+## Maintenance and repairs
+In a signed-in passport, choose **Schedule maintenance** to give a task a name and due date. Home shows overdue work first, followed by tasks due today or within 30 days. Reminders use household dates and refresh in the app. Open a reminder to reschedule, cancel or complete it. Archiving pauses reminders and restoring preserves the original dates.
+
+Use **Complete task** to record work with an optional next service date. For an unscheduled visit, choose **Log service or repair**. Record the provider, notes and total cost, and link a receipt from the same passport’s document vault. Use **Edit visit** to correct a cost without creating another expense. Removing a receipt keeps the visit history.
+
+Total cost of ownership adds the known purchase price and recorded maintenance and repairs. Leave unknown costs blank. A zero records a free visit and locks the household currency just like any other monetary entry.

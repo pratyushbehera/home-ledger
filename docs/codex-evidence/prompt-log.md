@@ -14,3 +14,5 @@
 16 Dec 2026 · B5 · Add private passport uploads, image previews, PDF downloads and removal. Test isolation and all suites, merge and publish, then verify hosted CI.
 
 16 Dec 2026 · B6 · Implement both warranty types with provider details, coverage dates and expiry reminders. Verify isolation, run all checks, commit, merge, push and verify hosted CI.
+
+16 Dec 2026 · B7 · Implement scheduling, reminders, service history, repair expenses and ownership cost. Verify isolation and tests, commit, merge, push and confirm hosted CI.

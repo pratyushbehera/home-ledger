@@ -1,3 +1,5 @@
+import { ServiceReminders } from "../../features/service/panel";
+import { taskFields, taskRow } from "../../features/service/model";
 import { Reminders } from "../../features/warranty/coverage";
 import { columns } from "../../features/warranty/model";
 import { calendarDay } from "../../features/inventory/model";
@@ -13,7 +15,8 @@ export default async function Home() {
   if (!home) redirect("/setup");
   const db = await clientForRequest();
   const homeId = home.id;
-  const [policies, rooms, items] = await Promise.all([
+  const [tasks, policies, rooms, items] = await Promise.all([
+    loadRows(db, homeId, "tasks", taskFields),
     loadRows(db, homeId, "warranties", columns),
     loadRows(db, homeId, "rooms", "id,name"),
     loadRows(
@@ -40,6 +43,12 @@ export default async function Home() {
           {home.currency} · {home.locale} · {home.timezone}
         </p>
       </div>
+      <ServiceReminders
+        tasks={taskRow.array().parse(tasks)}
+        items={inventory}
+        locale={home.locale}
+        today={calendarDay(home.timezone)}
+      />
       <Reminders
         items={inventory}
         rooms={locations}

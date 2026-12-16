@@ -124,6 +124,81 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
       .error?.code,
   ).toBe("23514");
   const assetId = item.data.id;
+  const schedule = {
+    target: assetId,
+    action: "add",
+    label: "Clean filter",
+    due: "2025-03-10",
+    task: null,
+  };
+  expect((await api().rpc("schedule_task", schedule)).error?.code).toBe(
+    "42501",
+  );
+  expect((await b.client.rpc("schedule_task", schedule)).error?.code).toBe(
+    "42501",
+  );
+  const scheduled = await a.client.rpc("schedule_task", schedule);
+  expect(scheduled.error).toBeNull();
+  const work = {
+    target: assetId,
+    task: scheduled.data,
+    request_key: crypto.randomUUID(),
+    label: "Clean filter",
+    work_kind: "maintenance",
+    currency_code: "INR",
+    performed: "2025-03-10",
+    next_due: "2025-09-10",
+    amount: 85000,
+  };
+  expect((await b.client.rpc("record_service", work)).error?.code).toBe(
+    "42501",
+  );
+  const record = (changes: Record<string, unknown> = {}) =>
+    a.client.rpc("record_service", { ...work, ...changes });
+  expect((await record({ amount: -1 })).error?.code).toBe("23514");
+  expect(
+    (await record({ performed: "2999-01-01", next_due: null })).error?.code,
+  ).toBe("23514");
+  expect((await record({ currency_code: "USD" })).error?.code).toBe("23514");
+  expect((await record({ receipt: crypto.randomUUID() })).error?.code).toBe(
+    "23514",
+  );
+  const completed = await Promise.all([record(), record()]);
+  expect(completed.map((r) => r.error)).toEqual([null, null]);
+  expect(completed[0].data).toBe(completed[1].data);
+  expect((await record({ amount: 90000 })).error?.code).toBe("23514");
+  expect((await record({ request_key: crypto.randomUUID() })).error?.code).toBe(
+    "23514",
+  );
+  expect(
+    (await a.client.from("tasks").select("state").order("due_on")).data,
+  ).toEqual([{ state: "done" }, { state: "open" }]);
+  expect((await a.client.from("services").select("cost_minor")).data).toEqual([
+    { cost_minor: 85000 },
+  ]);
+  expect(
+    (
+      await a.client
+        .from("homes")
+        .update({ currency: "USD" })
+        .eq("id", a.home.id)
+    ).error?.code,
+  ).toBe("42501");
+  for (const table of ["tasks", "services"]) {
+    expect((await api().from(table).select()).error?.code).toBe("42501");
+    expect((await b.client.from(table).select()).data).toEqual([]);
+    expect(
+      (await a.client.from(table).insert({ asset_id: assetId })).error?.code,
+    ).toBe("42501");
+    expect(
+      (
+        await b.client
+          .from(table)
+          .update({ title: "Other" })
+          .eq("asset_id", assetId)
+      ).error?.code,
+    ).toBe("42501");
+  }
   const policy = {
     asset_id: assetId,
     home_id: a.home.id,
@@ -482,6 +557,46 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await extended.getByText("Save extended warranty").click();
   await expect(extended.getByText("Upcoming")).toBeVisible();
   await expect(standard.getByText("Ends today", { exact: true })).toBeVisible();
+  const schedule = page.locator("#schedule");
+  const service = page.getByRole("region", { name: "Service history" });
+  const totals = page.getByRole("region", { name: "Total cost of ownership" });
+  const upcoming = page.getByRole("region", { name: "Maintenance reminders" });
+  await schedule.getByText("Schedule maintenance").click();
+  await schedule.getByLabel("Task name").fill("Clean motor");
+  await schedule.getByRole("textbox", { name: "Task name" }).press("Tab");
+  await schedule.locator("input[name=due]").first().fill("2025-04-01");
+  await schedule.getByText("Add task").click();
+  const task = schedule.locator("article");
+  await expect(task).toContainText("Overdue");
+  await task.getByText("Reschedule").click();
+  await task.getByLabel("Due date").fill(today);
+  await task.getByText("Save date").click();
+  await expect(task).toContainText("Due today");
+  await task.getByText("Complete task").click();
+  await task.getByLabel("Cost (INR)").fill("850");
+  await task.getByLabel("Service provider").fill("Example Repairs");
+  const tomorrow = new Date(Date.parse(today) + 86400000)
+    .toISOString()
+    .slice(0, 10);
+  await task.getByLabel("Next service date").fill(tomorrow);
+  await task.getByText("Save visit").click();
+  await expect(task).toContainText("Due tomorrow");
+  await expect(service).toContainText("Example Repairs");
+  await expect(totals).toContainText("2,149.05");
+  await service.getByText("Log service or repair").click();
+  const standalone = service.locator("details[open]").first();
+  await standalone.getByLabel("Work performed").fill("Replace bearing");
+  await standalone.getByLabel("Cost (INR)").fill("300");
+  await standalone.getByText("Save visit").click();
+  await expect(totals).toContainText("2,449.05");
+  const repair = service
+    .locator("article")
+    .filter({ hasText: "Replace bearing" });
+  await repair.getByText("Edit visit").click();
+  await repair.getByLabel("Cost (INR)").fill("200");
+  await repair.getByText("Save changes").click();
+  await expect(totals).toContainText("2,349.05");
+  await expect(service.locator("article")).toHaveCount(2);
   await page.getByText("Mark under repair").click();
   await expect(page.getByText("Repair started")).toBeVisible();
   await page.getByText("Return to active").click();
@@ -493,6 +608,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(1);
   await expect(page.locator(".asset")).toContainText("Fan 2");
+  await expect(upcoming).toHaveCount(0);
   await expect(page.getByText("Expiring warranties")).toHaveCount(0);
   await page.getByRole("button", { name: "Archived (1)" }).click();
   await asset.locator("summary").first().click();
@@ -519,6 +635,14 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   ).toEqual([]);
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  await expect(upcoming).toContainText("Due tomorrow");
+  await upcoming.getByRole("link").click();
+  await expect(totals).toContainText("2,349.05");
+  await task.getByText("Cancel task").click();
+  await task.getByText("Confirm cancellation").click();
+  await expect(schedule.getByText("No open tasks.")).toBeVisible();
+  await page.getByText("Back to inventory").click();
+  await expect(upcoming).toHaveCount(0);
   const reminders = page.getByRole("region", { name: "Warranty reminders" });
   await expect(reminders.getByRole("link")).toHaveCount(1);
   await reminders.getByText(/Standard warranty · Ends today/).click();
@@ -667,6 +791,12 @@ test("private vault validates, previews, retries, isolates and deletes files", a
         .error?.code,
     ).toBe("42501");
   }
+  const service = page.getByRole("region", { name: "Service history" });
+  await service.getByText("Log service or repair").click();
+  await service.getByLabel("Work performed").fill("Check seal");
+  await service.getByRole("combobox", { name: "Receipt" }).selectOption(fileId);
+  await service.getByText("Save visit").click();
+  await expect(service.getByText("Download receipt")).toBeVisible();
   const response = await page.request.get(path);
   expect(response.headers()["content-disposition"]).toContain("attachment");
   expect(response.headers()["cache-control"]).toContain("no-store");
@@ -704,6 +834,8 @@ test("private vault validates, previews, retries, isolates and deletes files", a
   }
   await page.reload();
   await expect(vault.locator("article")).toHaveCount(0);
+  await expect(service.getByText("Download receipt")).toHaveCount(0);
+  await expect(service).toContainText("Check seal");
   expect((await bucket.list(folder)).data).toEqual([]);
   expect(
     (await admin.from("documents").select("id").eq("asset_id", record.asset_id))

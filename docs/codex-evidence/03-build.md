@@ -56,3 +56,10 @@ Find the commit via `git log -1 -- supabase/migrations/20261216000200_warranties
 - Applied the additive migration with npx supabase migration up --local. Verified rejection of duplicate types, missing or reversed end dates, foreign asset binding and cross-owner reads and writes.
 - npm run check passed lint, strict types, 11 Vitest tests and production build. Boundary cases included leap day, day 30 vs 31, future starts, missing records and household timezone differences. Reran lint and typecheck after extending browser coverage.
 - npm run test:e2e passed three preview cases. npm run test:auth passed nine integration cases across desktop Chromium, mobile WebKit and 320px Chromium. Included reminder navigation, archive suppression, restoration, editing and removing a warranty without affecting the other. Hosted runs are indexed by commit in [Actions](https://github.com/pratyushbehera/home-ledger/actions).
+
+## B7 · 16 Dec 2026
+Commit lookup via `git log -1 -- supabase/migrations/20261216000300_service.sql`. Added [service workflows](../../src/features/service/) and owner-only task and visit transactions. Applied the local migration without resetting the stack.
+
+- Direct API checks rejected cross-owner reads and writes, negative amounts, mismatched currency, invalid receipt IDs and future visits. Two simultaneous retries returned the same visit ID, one expense and one follow-up task. Reusing the key with a changed amount or completing the same task under a new key failed.
+- The first desktop receipt test timed out on an exact label lookup. Checked the accessibility tree and selected the Receipt combobox by role. Reran npm run check, npm run test:e2e and npm run test:auth. Lint, types, production build, 14 Vitest tests, three shell cases and nine authenticated integration cases passed.
+- Playwright covered scheduling, rescheduling, completion, corrections, archive and restore, cancellation, ownership totals and receipt removal on desktop, compact Chromium and mobile WebKit. Hosted results are indexed by commit in [Actions](https://github.com/pratyushbehera/home-ledger/actions).

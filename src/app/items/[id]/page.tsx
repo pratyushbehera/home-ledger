@@ -1,3 +1,10 @@
+import { ServicePanel } from "../../../features/service/panel";
+import {
+  taskFields,
+  taskRow,
+  visitFields,
+  visitRow,
+} from "../../../features/service/model";
 import { Warranties } from "../../../features/warranty/coverage";
 import { details } from "../../../features/warranty/model";
 import { Vault } from "../../../features/vault/vault";
@@ -33,24 +40,29 @@ export default async function Passport({
   if (error) throw Error("Unable to load passport");
   if (!data) notFound();
   const item = itemRow.parse(data);
-  const [policies, locations, history, documents] = await Promise.all([
-    loadRows(db, home.id, "warranties", details, id),
-    loadRows(db, home.id, "rooms", "id,name"),
-    loadRows(
-      db,
-      home.id,
-      "lifecycle",
-      "previous_status,next_status,reason,effective_on,version",
-      id,
-    ),
-    db
-      .from("documents")
-      .select("id,kind,mime,bytes,created_at")
-      .eq("home_id", home.id)
-      .eq("asset_id", id)
-      .order("created_at", { ascending: false }),
-  ]);
+  const [tasks, visits, policies, locations, history, documents] =
+    await Promise.all([
+      loadRows(db, home.id, "tasks", taskFields, id),
+      loadRows(db, home.id, "services", visitFields, id),
+      loadRows(db, home.id, "warranties", details, id),
+      loadRows(db, home.id, "rooms", "id,name"),
+      loadRows(
+        db,
+        home.id,
+        "lifecycle",
+        "previous_status,next_status,reason,effective_on,version",
+        id,
+      ),
+      db
+        .from("documents")
+        .select("id,kind,mime,bytes,created_at")
+        .eq("home_id", home.id)
+        .eq("asset_id", id)
+        .order("created_at", { ascending: false }),
+    ]);
   if (documents.error) throw Error("Could not load documents");
+  const openTasks = taskRow.array().parse(tasks);
+  const today = calendarDay(home.timezone);
   const rooms = roomRow.array().parse(locations);
   const events = eventRow.array().parse(history);
   const date = new Intl.DateTimeFormat(home.locale, {
@@ -102,10 +114,22 @@ export default async function Passport({
           )}
         </div>
       </div>
+      <ServicePanel
+        tasks={openTasks}
+        visits={visitRow.array().parse(visits)}
+        locale={home.locale}
+        item={item}
+        options={{
+          asset: id,
+          today,
+          currency: home.currency,
+          receipts: documents.data.map(({ id, kind }) => ({ id, kind })),
+        }}
+      />
       <Warranties
         asset={id}
         rows={policies}
-        today={calendarDay(home.timezone)}
+        today={today}
         locale={home.locale}
       />
       <Vault
@@ -128,7 +152,14 @@ export default async function Passport({
       </section>
       <section>
         <h2>Update status</h2>
-        <Controls item={item} today={calendarDay(home.timezone)} />
+        {item.status === "archived" &&
+          openTasks.some((t) => t.due_on < today) && (
+            <p className="text-late">
+              Restoring this item will bring overdue tasks back to your
+              reminders.
+            </p>
+          )}
+        <Controls item={item} today={today} />
       </section>
       <section>
         <h2>

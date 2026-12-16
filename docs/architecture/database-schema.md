@@ -29,3 +29,8 @@ The [vault migration](../../supabase/migrations/20261216000100_vault.sql) binds 
 
 ## B6 warranty coverage
 The [warranty migration](../../supabase/migrations/20261216000200_warranties.sql) enforces one record per home, asset and coverage type. The composite foreign key enforces asset ownership within the home. RLS limits reads and mutations to owners and grants limit updates to provider details and calendar dates. An end date is mandatory. Coverage status is computed from the household date on render. The home page reads only the asset ID, type and dates for reminders.
+
+## B7 service transactions
+The [service migration](../../supabase/migrations/20261216000300_service.sql) adds tasks and services. RLS allows only owner reads. Authenticated writes go through schedule_task and record_service, with owner checks and row locks. Cancelled and completed tasks stay out of reminders. One completion may create one next task using the same title. A request hash detects changed payloads on retry. A unique task reference prevents a second charge for that completion even with a different request key. Editing targets the original service ID and does not create or modify follow-up tasks.
+
+Services reference a ready document from the same asset through receipt_id. Deleting the file clears only the link. The first known service cost locks the currency. Purchase dates cannot move beyond an existing visit. Aggregate integer minor units before formatting to retain fractional precision.
