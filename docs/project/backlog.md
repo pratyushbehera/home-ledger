@@ -1,5 +1,5 @@
 # Ordered backlog
-Each row is a reviewable milestone. See [acceptance criteria](../product/prd.md) and [test plan](../engineering/testing.md). B0–B7 implemented. B8 onward pending.
+Each row is a reviewable milestone. See [acceptance criteria](../product/prd.md) and [test plan](../engineering/testing.md). B0–B8 implemented. B9 onward pending.
 
 | Work | Requires | Exit evidence |
 |---|---|---|

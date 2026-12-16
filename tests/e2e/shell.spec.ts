@@ -24,6 +24,18 @@ test("navigate the sample home and recover from an empty search", async ({
       ).violations.map((v) => v.id),
     );
     expect(issues).toEqual([]);
+    if (name === "Today") {
+      await expect(
+        page.getByRole("region", { name: "Household spending" }),
+      ).toContainText("77,040.00");
+      await page
+        .getByRole("link", { name: "Passport for Air conditioner" })
+        .click();
+      await expect(page.getByText("Air conditioner passport")).toBeVisible();
+      await page.locator("#cooling summary").click();
+      await expect(page.locator("#cooling details")).toContainText("42,990.00");
+      await page.getByRole("link", { name: "Back to top" }).click();
+    }
     if (name === "Items") {
       await page.getByRole("searchbox").fill("missing");
       await page.getByText("Clear search").click();

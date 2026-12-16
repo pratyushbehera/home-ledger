@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Maintenance and repairs** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Household dashboard** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -11,6 +11,11 @@ Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verific
 - [Roadmap](docs/project/roadmap.md) · [Current handoff](docs/project/handoff.md) · [Evidence](docs/codex-evidence/README.md) · [Submission](docs/submission/checklist.md)
 
 Read [AGENTS.md](AGENTS.md) before contributing. Use only synthetic examples.
+
+## Today
+Open the [sample household](http://localhost:3000/) to try the read-only demo dated 15 Dec 2026. Follow the overdue filter task to the air conditioner passport, expand its purchase record, then return to Today. The three appliances have ₹77,040 in known outlay including ₹850 of maintenance on a washer with no purchase price. The demo uses local fixtures and never seeds a private account.
+
+After sign-in, **Quick add** opens the item form and **Find item** focuses inventory search. Today links to overdue work, upcoming tasks and coverage expiring through day 30. Recorded outlay includes known purchases, maintenance and repairs for active and under-repair items. Archiving removes their contribution and restoring brings it back. Recent activity links to the five latest item additions, lifecycle changes and service entries by recording time.
 
 ## Inventory
 On the signed-in home page, select **Add an item**. Only the name is required. Expand **Product and purchase details** for optional fields. Leave an unknown price blank. Zero is a recorded price and locks the currency. Choose your currency in Preferences before entering prices.

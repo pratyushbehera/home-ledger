@@ -9,3 +9,4 @@
 - 16 Dec 2026 · Added private passport attachments, image previews, PDF downloads, retry protection and confirmed removal.
 - 16 Dec 2026 · Added separate standard and extended warranties with provider details, date validation and in-app expiry reminders.
 - 16 Dec 2026 · Added dated maintenance tasks, in-app reminders, repair and service records, receipt links and per-item ownership costs.
+- Added Today with household outlay, missing amounts, recent activity, quick actions and linked sample passports.

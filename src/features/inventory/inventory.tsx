@@ -187,7 +187,7 @@ export function Inventory({
           </button>
         ))}
       </div>
-      <details ref={add}>
+      <details ref={add} id="new-item">
         <summary className="rounded-xl bg-brand px-4 text-white">
           Add an item
         </summary>
@@ -213,6 +213,7 @@ export function Inventory({
             Search items or rooms
             <input
               type="search"
+              id="find-item"
               placeholder="Name, brand, model, serial or room"
               value={filters.query}
               onChange={(e) => update({ query: e.target.value })}

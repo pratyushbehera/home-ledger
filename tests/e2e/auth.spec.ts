@@ -438,7 +438,8 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByLabel("Room name").fill("Office");
   await page.getByText("Rename room").click();
   await expect(page.getByText("Office · 0")).toBeVisible();
-  await page.getByText("Add an item").click();
+  await page.getByRole("button", { name: "Quick add" }).click();
+  await expect(page.getByLabel("Item name")).toBeFocused();
   await page.getByLabel("Item name").fill("Fan");
   await page.getByText("Save item").click();
   await page.getByText("Fan · Unassigned").click();
@@ -497,7 +498,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await asset.getByText("Save changes").click();
   await expect(page.getByText("Changes saved.")).toBeVisible();
   await page.reload();
-  await page.getByText("Add an item").click();
+  await page.getByText("Add an item", { exact: true }).click();
   await page.getByRole("textbox", { name: "Item name" }).fill("Fan 2");
   await page.getByRole("button", { name: "Save item" }).click();
   await expect(asset).toContainText("Fan 2");
@@ -608,6 +609,9 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(1);
   await expect(page.locator(".asset")).toContainText("Fan 2");
+  const spending = page.getByRole("region", { name: "Household spending" });
+  await expect(spending).toContainText("Unknown");
+  await expect(spending).not.toContainText("2,349.05");
   await expect(upcoming).toHaveCount(0);
   await expect(page.getByText("Expiring warranties")).toHaveCount(0);
   await page.getByRole("button", { name: "Archived (1)" }).click();
@@ -635,6 +639,16 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   ).toEqual([]);
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  await expect(spending).toContainText("2,349.05");
+  await expect(spending).toContainText("Missing purchase prices (1)");
+  await expect(
+    page
+      .getByRole("region", { name: "Recent activity" })
+      .getByRole("link")
+      .first(),
+  ).toContainText("Restored · Fan");
+  await page.getByRole("button", { name: "Find item" }).click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
   await expect(upcoming).toContainText("Due tomorrow");
   await upcoming.getByRole("link").click();
   await expect(totals).toContainText("2,349.05");
@@ -684,7 +698,7 @@ test("private vault validates, previews, retries, isolates and deletes files", a
     await tab.getByText("Verify code").click();
     await tab.getByLabel("Household name").fill("Test vault");
     await tab.getByText("Create home").click();
-    await tab.getByText("Add an item").click();
+    await tab.getByText("Add an item", { exact: true }).click();
     await tab.getByLabel("Item name").fill("Fridge");
     await tab.getByRole("button", { name: "Save item" }).click();
     await tab.getByText("Open passport").click();

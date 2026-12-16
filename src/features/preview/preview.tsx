@@ -1,5 +1,7 @@
 "use client";
 
+import { overview } from "../dashboard/model";
+import { Spending, Recent } from "../dashboard/summary";
 import { useState } from "react";
 import {
   House as Home,
@@ -21,6 +23,8 @@ const tabs = [
 ] as const;
 const items = [
   {
+    id: "cooling",
+    price_minor: 4299000,
     name: "Air conditioner",
     room: "Bedroom",
     icon: AirVent,
@@ -29,6 +33,8 @@ const items = [
     late: true,
   },
   {
+    id: "washer",
+    price_minor: null,
     name: "Washing machine",
     room: "Utility",
     icon: WashingMachine,
@@ -36,9 +42,38 @@ const items = [
     due: "18 Dec",
     late: false,
   },
-  { name: "Refrigerator", room: "Kitchen", icon: Refrigerator },
+  {
+    id: "fridge",
+    price_minor: 3200000,
+    name: "Refrigerator",
+    room: "Kitchen",
+    icon: Refrigerator,
+  },
 ];
 
+const home = { locale: "en-IN", currency: "INR", timezone: "Asia/Kolkata" };
+const sample = overview(
+  items.map((item, index) => ({
+    ...item,
+    status: "active" as const,
+    created_at: "2026-11-0" + (index + 1) + "T06:00:00Z",
+  })),
+  [
+    {
+      asset_id: "cooling",
+      kind: "repair",
+      cost_minor: 120000,
+      created_at: "2026-12-10T06:00:00Z",
+    },
+    {
+      asset_id: "washer",
+      kind: "maintenance",
+      cost_minor: 85000,
+      created_at: "2026-12-09T06:00:00Z",
+    },
+  ],
+  [],
+);
 export default function Preview() {
   const [tab, setTab] = useState<(typeof tabs)[number]["name"]>("Today");
   const [query, setQuery] = useState("");
@@ -82,7 +117,7 @@ export default function Preview() {
           <section className="hero">
             <House />
             <div className="relative">
-              <h2>My home</h2>
+              <h2>Sample home</h2>
               <p className="mt-1 mb-6">3 items across 3 rooms</p>
               <button className="action" onClick={() => setTab("Items")}>
                 View items <Boxes size={18} aria-hidden />
@@ -118,6 +153,9 @@ export default function Preview() {
                 title={inventory ? item.name : item.task!}
                 detail={inventory ? item.room : item.name + " · " + item.room}
               >
+                <a className="underline text-brand py-3" href={"#" + item.id}>
+                  Passport<span className="sr-only"> for {item.name}</span>
+                </a>
                 {!inventory && (
                   <Status tone={item.late ? "late" : "due"}>
                     {item.late ? "Overdue" : "Due"} · {item.due}
@@ -135,6 +173,56 @@ export default function Preview() {
             </p>
           )}
         </section>
+        {tab === "Today" && (
+          <>
+            <a className="block py-3 underline text-brand" href="#fridge">
+              Refrigerator · Standard warranty ends 28 Dec
+            </a>
+            <Spending data={sample} home={home} />
+            <Recent data={sample} home={home} preview />
+          </>
+        )}
+        {items.map((item) => (
+          <section
+            key={item.id}
+            id={item.id}
+            tabIndex={-1}
+            className="hidden target:block scroll-mt-4 rounded-2xl p-5 bg-white space-y-3"
+          >
+            <h2>{item.name} passport</h2>
+            <p>
+              {item.room} · Serial DEMO-{item.id.toUpperCase()}
+            </p>
+            <p>
+              {item.id === "cooling"
+                ? "10 Dec · Fan repair · ₹1,200.00"
+                : item.id === "washer"
+                  ? "9 Dec · Drum service · ₹850.00"
+                  : "Standard warranty · Covered through 28 Dec 2026"}
+            </p>
+            {item.task && (
+              <p>
+                {item.task} · {item.due}
+              </p>
+            )}
+            <details>
+              <summary className="cursor-pointer py-3">
+                View sample purchase record
+              </summary>
+              <p>
+                {item.price_minor === null
+                  ? "Purchase price unknown"
+                  : new Intl.NumberFormat(home.locale, {
+                      style: "currency",
+                      currency: home.currency,
+                    }).format(item.price_minor / 100)}
+              </p>
+            </details>
+            <a href="#" className="block py-3 underline text-brand">
+              Back to top
+            </a>
+          </section>
+        ))}
         <p className="text-sm text-muted mt-6">
           Read-only preview · Sample data for 15 Dec 2026
         </p>

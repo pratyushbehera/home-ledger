@@ -1,6 +1,6 @@
 # Handoff · 16 Dec 2026
-B7 on feat/maintenance adds scheduling, service history and asset costs. Authorized B7 merge and push. Check current Git refs and CI before resuming. Preserve the unrelated local AGENTS.md edit.
+B8 on feat/dashboard adds Today, recent activity, spending and sample passports. Check main and its GitHub Actions run before resuming. Preserve the unrelated AGENTS.md edit.
 
-Use [setup](../engineering/setup.md). Apply pending local migrations with `npx supabase migration up --local`. Keep data synthetic. Service scheduling uses explicit next dates. Home shows open tasks through day 30 and excludes archived assets. Repair visits are expense records. Under-repair lifecycle status remains independently controlled.
+Follow [setup](../engineering/setup.md). B8 uses existing household-scoped reads and RLS. No new migration or database seed is needed. The synthetic preview is separate from signed-in records. For large histories, measure the cost of loading all paginated visits and lifecycle changes before optimizing.
 
-Next is B8. Build the signed-in dashboard and synthetic demo fixtures. Reuse reminder ordering and exact minor-unit arithmetic. Aggregate purchases and service expenses separately by current asset ID. Verify totals after archiving and restoration, with unknown amounts and multiple visits.
+Next is B9. Verify cleanup and purge behavior, review quality and privacy, repeat setup in a fresh environment and rehearse the demo and release checklist.
