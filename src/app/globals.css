@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @theme {
-  --color-paper: #faf8f3;
-  --color-ink: #172d29;
+  --color-paper: #f6f8fa;
+  --color-ink: #172b2d;
   --color-muted: #50645f;
-  --color-brand: #07594f;
-  --color-line: #dce4df;
+  --color-brand: #0f766e;
+  --color-line: #dfe8e9;
   --color-due: #854000;
   --color-late: #982d28;
 }
@@ -181,4 +181,229 @@ body:has(.account) {
 }
 .asset > details[open] > summary svg {
   transform: rotate(180deg);
+}
+
+/* Household workspace */
+html {
+  scroll-padding-block: 5.5rem 7rem;
+}
+
+.account:not(.dashboard) {
+  @apply bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-9;
+  width: min(28rem, 92%);
+  margin: 9vh auto;
+}
+.account:not(.dashboard) > p:first-child,
+.eyebrow {
+  @apply text-xs font-bold uppercase tracking-widest text-brand;
+}
+.workspace header {
+  @apply sticky top-0 z-20 h-16 px-3 sm:px-6 m-0;
+}
+.workspace .brand {
+  @apply text-lg tracking-tight;
+}
+.brand svg {
+  @apply bg-brand text-white p-1.5 rounded-xl size-9;
+}
+.workspace nav {
+  @apply text-muted justify-between px-2 shadow-sm;
+}
+.workspace nav a {
+  @apply flex flex-col items-center justify-center gap-1 font-semibold text-xs rounded-xl min-h-13 flex-1;
+}
+.workspace nav a[aria-current] {
+  @apply text-brand bg-teal-50;
+}
+.workspace nav .create {
+  @apply bg-brand text-white max-w-14 shadow-sm;
+}
+.workspace main.account {
+  @apply max-w-6xl pt-6;
+}
+.workspace section,
+.workspace .metrics,
+.workspace .shortcuts {
+  @apply bg-white border border-line rounded-3xl shadow-sm;
+}
+.workspace section {
+  @apply mt-0;
+}
+.workspace h1 {
+  @apply text-3xl tracking-tight;
+}
+.workspace h2 {
+  @apply text-lg text-ink;
+}
+.workspace h2 svg {
+  @apply text-brand size-5;
+}
+.workspace .account a {
+  @apply no-underline hover:underline font-medium;
+}
+.workspace .account input,
+.workspace .account select,
+.workspace textarea {
+  @apply border-slate-300 bg-white;
+}
+.workspace .balance,
+.workspace main > div.bg-brand,
+.hero {
+  background: linear-gradient(115deg, #064e49, #0f766e);
+}
+.balance {
+  @apply relative isolate overflow-hidden rounded-3xl p-5 sm:p-7 text-white text-sm;
+}
+.balance strong {
+  @apply block my-2 text-3xl sm:text-4xl tracking-tight;
+}
+.balance .house {
+  width: 31%;
+  max-height: 100%;
+  opacity: 0.9;
+}
+.balance p,
+.balance strong {
+  max-width: 70%;
+}
+.overview,
+.columns-home,
+.asset-grid,
+.asset-list {
+  @apply grid gap-4;
+}
+.metrics,
+.shortcuts,
+.jump {
+  @apply flex items-stretch flex-wrap;
+}
+.workspace .metrics a,
+.workspace .shortcuts a,
+.workspace .jump a {
+  @apply flex-1 flex flex-col items-center justify-center gap-2 text-xs sm:text-sm text-ink rounded-2xl hover:bg-teal-50;
+}
+.metrics b {
+  @apply text-2xl;
+}
+.workspace .shortcuts a {
+  @apply text-[11px] sm:text-sm py-4;
+}
+.shortcuts svg,
+.asset-icon {
+  @apply size-10 p-2 rounded-xl bg-teal-50 text-brand;
+}
+.shortcuts a:nth-child(2) svg {
+  @apply bg-sky-50 text-sky-800;
+}
+.shortcuts a:nth-child(3) svg {
+  @apply bg-amber-50 text-amber-800;
+}
+.shortcuts a:nth-child(4) svg {
+  @apply bg-violet-50 text-violet-800;
+}
+.workspace .jump a {
+  @apply px-2 text-brand bg-white border border-line;
+}
+.jump {
+  @apply gap-2;
+}
+.agenda a,
+.workspace section[aria-label="Recent activity"] a {
+  @apply text-ink hover:bg-teal-50 rounded-lg;
+}
+.agenda a span {
+  @apply mt-1;
+}
+.asset {
+  @apply rounded-2xl border border-line p-4 bg-slate-50/60 min-w-0;
+}
+.asset-list .asset {
+  @apply py-1;
+}
+.asset-list .asset-icon {
+  display: none;
+}
+.asset-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+}
+.asset:has(> details[open]) {
+  grid-column: 1/-1;
+}
+.asset > a {
+  @apply mt-2;
+}
+.workspace .asset > details > summary {
+  @apply grid-cols-[minmax(0,1fr)_auto];
+}
+.workspace .dashboard summary.bg-brand {
+  @apply text-center;
+}
+.workspace main > div.bg-brand :focus-visible,
+.create:focus-visible {
+  outline-color: #fbbf24;
+}
+.workspace .account button.primary {
+  @apply px-4;
+}
+.workspace .account section:target,
+.workspace article:target {
+  @apply ring-2 ring-brand;
+}
+@media (min-width: 768px) {
+  .workspace nav {
+    @apply top-16 p-4 justify-start;
+  }
+  .workspace nav a,
+  .workspace nav .create {
+    @apply flex-none flex-row gap-3 max-w-none text-base justify-start px-4;
+  }
+  .workspace main.account {
+    width: calc(100% - 12rem);
+    margin-left: max(12rem, calc((100% - 60rem) / 2));
+  }
+  .workspace header {
+    @apply px-7;
+  }
+  .workspace .balance .house {
+    width: 32%;
+  }
+}
+@media (min-width: 1024px) {
+  .overview {
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .columns-home {
+    grid-template-columns: 1.12fr 1fr;
+    gap: 1.5rem;
+  }
+  .metrics b {
+    @apply text-4xl;
+  }
+  .workspace .shortcuts a {
+    @apply flex-row gap-3;
+  }
+  .workspace .dashboard:has(#vault) {
+    max-width: 56rem;
+    margin-inline: auto;
+    position: relative;
+    left: 6rem;
+    width: min(56rem, calc(100% - 12rem));
+  }
+}
+@media (max-width: 460px) {
+  .balance .house {
+    width: 26%;
+    bottom: 0;
+  }
+  .balance strong {
+    max-width: 100%;
+    font-size: 1.55rem;
+  }
+  .balance p:last-child {
+    font-size: 0.75rem;
+  }
+  .workspace .brand {
+    font-size: 1rem;
+  }
 }

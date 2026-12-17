@@ -141,7 +141,7 @@ export function Reminders({
   });
   if (!links.length) return null;
   return (
-    <section aria-label="Warranty reminders">
+    <section id="coverage" aria-label="Warranty reminders">
       <h2>
         <CalendarClock aria-hidden />
         Expiring warranties

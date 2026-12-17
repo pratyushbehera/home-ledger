@@ -51,3 +51,21 @@ it("distinguishes unknown, free and partial outlay", () => {
   );
   expect(overview([unknown], [repair], []).total).toBe(120000n);
 });
+
+it("orders known item totals before free and unpriced items without counting archived assets", () => {
+  const result = overview(
+    [
+      item,
+      { ...item, id: "free", price_minor: 0 },
+      { ...item, id: "missing", price_minor: null },
+      { ...item, id: "old", status: "archived" },
+    ],
+    [repair],
+    [],
+  );
+  expect(result.breakdown.map((i) => [i.id, i.total])).toEqual([
+    ["a", 4419000n],
+    ["free", 0n],
+    ["missing", null],
+  ]);
+});

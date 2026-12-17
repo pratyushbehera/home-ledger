@@ -1,5 +1,5 @@
 # Ordered backlog
-Each row is a reviewable milestone. See [acceptance criteria](../product/prd.md) and [test plan](../engineering/testing.md). B0–B8 implemented. B9 onward pending.
+Each row is a reviewable milestone. See [acceptance criteria](../product/prd.md) and [test plan](../engineering/testing.md). B0–B8.1 implemented. B9 onward pending.
 
 | Work | Requires | Exit evidence |
 |---|---|---|
@@ -12,6 +12,7 @@ Each row is a reviewable milestone. See [acceptance criteria](../product/prd.md)
 | B6 H6 warranty | B4 | Date boundary suite |
 | B7 H7 task list then service transaction | B4, B5 for receipts | Concurrent retries yield one expense |
 | B8 H8 dashboard and seed | B6, B7 | Totals reconcile after archive |
-| B9 Purge, quality and release | B8 | Cleanup, review fixes, fresh setup and verified demo |
+| B8.1 UI modernization | B8 | Dedicated views, mobile navigation, desktop sidebar and visible sign-out |
+| B9 Purge, quality and release | B8.1 | Cleanup, review fixes, fresh setup and verified demo |
 
 Only take [optional scope](../product/feature-prioritization.md) if B9 readiness checks are green and verification time is protected.

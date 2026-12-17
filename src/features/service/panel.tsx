@@ -19,11 +19,13 @@ function dates(locale: string) {
 }
 
 export function ServiceReminders({
+  all = false,
   tasks,
   items,
   locale,
   today,
 }: {
+  all?: boolean;
   tasks: Task[];
   items: Item[];
   locale: string;
@@ -34,7 +36,7 @@ export function ServiceReminders({
   );
   const display = dates(locale);
   const upcoming = tasks.filter(
-    (t) => current.has(t.asset_id) && daysLeft(t.due_on, today) <= 30,
+    (t) => current.has(t.asset_id) && (all || daysLeft(t.due_on, today) <= 30),
   );
   if (!upcoming.length) return null;
   return (

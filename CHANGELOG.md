@@ -10,3 +10,4 @@
 - 16 Dec 2026 · Added separate standard and extended warranties with provider details, date validation and in-app expiry reminders.
 - 16 Dec 2026 · Added dated maintenance tasks, in-app reminders, repair and service records, receipt links and per-item ownership costs.
 - Added Today with household outlay, missing amounts, recent activity, quick actions and linked sample passports.
+- 17 Dec 2026 · Split Home, Assets, Tasks and More, added a persistent sign-out control, asset views, passport shortcuts, spending comparisons, task date filters and demo access from sign-in.

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import { authenticate } from "../actions";
 
@@ -11,6 +12,11 @@ export default function Login() {
     <main className="account">
       <p>HomeLedger</p>
       <h1>{email ? "Enter your code" : "Sign in or join"}</h1>
+      {!email && (
+        <p className="text-muted">
+          Enter your email to get a one-time sign-in code.
+        </p>
+      )}
       <form action={submit}>
         {email ? (
           <>
@@ -50,6 +56,11 @@ export default function Login() {
           </>
         )}
       </form>
+      {!email && (
+        <Link className="block" href="/">
+          Try the read-only demo
+        </Link>
+      )}
     </main>
   );
 }

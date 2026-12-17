@@ -409,6 +409,14 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
     "Jasmine House",
   );
   await page.reload();
+  const go = async (name: string) => {
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name, exact: true })
+      .click();
+  };
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport();
+  await go("More");
   await expect(page.getByText("INR · en-IN · Asia/Kolkata")).toBeVisible();
 
   const foreign = await owner("Other home");
@@ -426,6 +434,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await expect(page.getByText("Item unavailable")).toBeVisible();
   await expect(page.locator("body")).not.toContainText("PRIVATE-SERIAL");
   await page.goto("/home");
+  await go("More");
   const add = async (name: string) => {
     await page.getByLabel("New room").fill(name);
     await page.getByText("Add room", { exact: true }).click();
@@ -438,7 +447,8 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByLabel("Room name").fill("Office");
   await page.getByText("Rename room").click();
   await expect(page.getByText("Office · 0")).toBeVisible();
-  await page.getByRole("button", { name: "Quick add" }).click();
+  await go("Home");
+  await page.getByRole("link", { name: "Quick add" }).click();
   await expect(page.getByLabel("Item name")).toBeFocused();
   await page.getByLabel("Item name").fill("Fan");
   await page.getByText("Save item").click();
@@ -446,6 +456,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByLabel("Move to").selectOption({ label: "Office" });
   await page.getByText("Move item").click();
   await expect(page.getByText("Fan · Office")).toBeVisible();
+  await go("More");
   await page.getByLabel("Time zone").selectOption("UTC");
   await page.getByText("Save preferences").click();
   await expect(page.getByText("INR · en-IN · UTC")).toBeVisible();
@@ -454,6 +465,8 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByText("Office · 1").click();
   page.once("dialog", (d) => d.accept());
   await page.getByText("Remove room").click();
+  await expect(page.getByText("Office · 1")).toHaveCount(0);
+  await go("Assets");
   await expect(page.getByText("Fan · Unassigned")).toBeVisible();
   await page.reload();
   await page.getByLabel("Search items or rooms").fill("unassigned");
@@ -513,9 +526,13 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
     asset.getByText("Spare remote", { exact: true }).first(),
   ).toBeVisible();
   await expect(asset).toContainText("1,299.05");
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page.locator(".asset-list")).toBeVisible();
+  await go("More");
   await expect(
     page.getByText("Currency locked", { exact: false }),
   ).toBeVisible();
+  await go("Assets");
   await page.getByText("Clear filters").click();
   await expect(page.locator(".asset")).toHaveCount(2);
   await page
@@ -609,11 +626,13 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(1);
   await expect(page.locator(".asset")).toContainText("Fan 2");
+  await go("Home");
   const spending = page.getByRole("region", { name: "Household spending" });
   await expect(spending).toContainText("Unknown");
   await expect(spending).not.toContainText("2,349.05");
   await expect(upcoming).toHaveCount(0);
   await expect(page.getByText("Expiring warranties")).toHaveCount(0);
+  await go("Assets");
   await page.getByRole("button", { name: "Archived (1)" }).click();
   await asset.locator("summary").first().click();
   await asset.getByText("Open passport").click();
@@ -639,16 +658,35 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   ).toEqual([]);
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  await go("Home");
   await expect(spending).toContainText("2,349.05");
   await expect(spending).toContainText("Missing purchase prices (1)");
+  await spending.getByText("Compare items").click();
+  await expect(spending.getByRole("link").first()).toContainText("2,349.05");
+  const rail = page.getByRole("navigation");
+  await expect(rail).toBeInViewport();
+  const dimensions = await rail.boundingBox();
+  expect(dimensions && dimensions.width > dimensions.height).toBe(
+    (page.viewportSize()?.width ?? 0) < 768,
+  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
   await expect(
     page
       .getByRole("region", { name: "Recent activity" })
       .getByRole("link")
       .first(),
   ).toContainText("Restored · Fan");
-  await page.getByRole("button", { name: "Find item" }).click();
+  await page.getByRole("link", { name: "Find item" }).click();
   await expect(page.getByRole("searchbox")).toBeFocused();
+  await go("Tasks");
+  await page.getByLabel("Filter by date").fill("2020-01-01");
+  await page.getByText("Show date").click();
+  await expect(page.getByText("All clear")).toBeVisible();
+  await page.getByText("All dates").click();
   await expect(upcoming).toContainText("Due tomorrow");
   await upcoming.getByRole("link").click();
   await expect(totals).toContainText("2,349.05");
@@ -656,6 +694,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await task.getByText("Confirm cancellation").click();
   await expect(schedule.getByText("No open tasks.")).toBeVisible();
   await page.getByText("Back to inventory").click();
+  await go("Home");
   await expect(upcoming).toHaveCount(0);
   const reminders = page.getByRole("region", { name: "Warranty reminders" });
   await expect(reminders.getByRole("link")).toHaveCount(1);
@@ -668,6 +707,7 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await expect(extended.getByText("Upcoming")).toBeVisible();
   await page.getByText("Back to inventory").click();
   await expect(page.locator(".asset")).toHaveCount(2);
+  await go("Home");
   await expect(reminders).toHaveCount(0);
   await page.getByText("Sign out").click();
   await expect(page.getByLabel("Email address")).toBeVisible();
@@ -698,7 +738,7 @@ test("private vault validates, previews, retries, isolates and deletes files", a
     await tab.getByText("Verify code").click();
     await tab.getByLabel("Household name").fill("Test vault");
     await tab.getByText("Create home").click();
-    await tab.getByText("Add an item", { exact: true }).click();
+    await tab.getByRole("link", { name: "Quick add" }).click();
     await tab.getByLabel("Item name").fill("Fridge");
     await tab.getByRole("button", { name: "Save item" }).click();
     await tab.getByText("Open passport").click();

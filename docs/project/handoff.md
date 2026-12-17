@@ -1,6 +1,6 @@
-# Handoff · 16 Dec 2026
-B8 on feat/dashboard adds Today, recent activity, spending and sample passports. Check main and its GitHub Actions run before resuming. Preserve the unrelated AGENTS.md edit.
+# Handoff · 17 Dec 2026
+B8.1 on codex/modern-home separates Today, Assets, Tasks and More with a shared shell on item passports. Check main and GitHub Actions before resuming. Preserve the unrelated local AGENTS.md edit.
 
-Follow [setup](../engineering/setup.md). B8 uses existing household-scoped reads and RLS. No new migration or database seed is needed. The synthetic preview is separate from signed-in records. For large histories, measure the cost of loading all paginated visits and lifecycle changes before optimizing.
+Follow [setup](../engineering/setup.md). No migration is needed. Use the sign-in demo link for public sample data. Local synthetic households live only in the local Supabase volume. Do not reset or seed over existing records.
 
-Next is B9. Verify cleanup and purge behavior, review quality and privacy, repeat setup in a fresh environment and rehearse the demo and release checklist.
+Next is B9. Verify cleanup and purge behavior, assess privacy and performance with larger histories, repeat setup in a fresh environment and rehearse the demo. Manual screen reader and moderated usability evaluations remain open.

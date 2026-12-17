@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Household dashboard** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Mobile and desktop workspace** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -17,8 +17,16 @@ Open the [sample household](http://localhost:3000/) to try the read-only demo da
 
 After sign-in, **Quick add** opens the item form and **Find item** focuses inventory search. Today links to overdue work, upcoming tasks and coverage expiring through day 30. Recorded outlay includes known purchases, maintenance and repairs for active and under-repair items. Archiving removes their contribution and restoring brings it back. Recent activity links to the five latest item additions, lifecycle changes and service entries by recording time.
 
+## Finding things
+Use **Sign out** in the upper right of the household or passport. On the sign-in screen, **Try the read-only demo** opens the synthetic sample without an account.
+
+- **Home** shows the spending summary, reminder counts and quick actions. Open **Compare items** under Spending breakdown for individual costs and links to each passport.
+- **Assets** switches between grid and list. **Files** and **Service** jump to the selected asset. The Home **Documents** shortcut lists all asset vaults, including archived ones.
+- **Tasks** shows all open maintenance dates and the next 30 days of warranty expiries. Filter by calendar date or choose an asset to schedule or log service.
+- **More** contains rooms and preferences.
+
 ## Inventory
-On the signed-in home page, select **Add an item**. Only the name is required. Expand **Product and purchase details** for optional fields. Leave an unknown price blank. Zero is a recorded price and locks the currency. Choose your currency in Preferences before entering prices.
+Choose **Add** from the bottom bar or desktop sidebar. Only the name is required. Expand **Product and purchase details** for optional fields. Leave an unknown price blank. Zero is a recorded price and locks the currency. Choose your currency in Preferences before entering prices.
 
 Expand an item to edit it or move it. Search by name, room, brand, model or serial and combine room and category filters. Use **Clear filters** to restore the newest-first list.
 

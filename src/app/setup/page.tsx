@@ -9,7 +9,9 @@ export default async function Page() {
       <p>HomeLedger</p>
       <h1>Create your household</h1>
       <p>INR · en-IN · Asia/Kolkata</p>
-      <p>Dates appear as 15 Dec 2026.</p>
+      <p>
+        Start with a name for your home. You can change these preferences later.
+      </p>
       <Setup />
       <form action={signOut}>
         <button>Sign out</button>

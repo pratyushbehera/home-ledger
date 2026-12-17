@@ -20,6 +20,27 @@ export function overview(
   const ids = new Set(current.map((i) => i.id));
   const costs = visits.filter((v) => ids.has(v.asset_id));
   const service = ownership(null, costs);
+  const byAsset = new Map<string, typeof costs>();
+  for (const visit of costs) {
+    const group = byAsset.get(visit.asset_id) ?? [];
+    group.push(visit);
+    byAsset.set(visit.asset_id, group);
+  }
+  const breakdown = current
+    .map((item) => ({
+      id: item.id,
+      name: item.name,
+      total: ownership(item.price_minor, byAsset.get(item.id) ?? []).total,
+    }))
+    .sort((a, b) =>
+      a.total === b.total
+        ? 0
+        : a.total === null
+          ? 1
+          : b.total === null || a.total > b.total
+            ? -1
+            : 1,
+    );
   const prices = current.flatMap((i) =>
     i.price_minor === null ? [] : [BigInt(i.price_minor)],
   );
@@ -52,6 +73,7 @@ export function overview(
     .slice(0, 5)
     .map((e) => ({ ...e, name: names.get(e.asset_id) }));
   return {
+    breakdown,
     count: current.length,
     repairCount: current.filter((i) => i.status === "repair").length,
     purchases,

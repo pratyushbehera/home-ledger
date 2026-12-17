@@ -1,9 +1,27 @@
 "use client";
-import { useState, useTransition, useRef } from "react";
-import { Boxes, ChevronDown } from "lucide-react";
+import { useEffect, useState, useTransition, useRef } from "react";
+import {
+  Boxes,
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Box,
+  Wind,
+  Monitor,
+  Lightbulb,
+  WashingMachine,
+  Refrigerator,
+} from "lucide-react";
 import { type Room, type Home, type Item, selectItems } from "./model";
 import { saveItem } from "./save";
 
+const icons = new Map([
+  ["Cooling", Wind],
+  ["Electronics", Monitor],
+  ["Lighting", Lightbulb],
+  ["Laundry", WashingMachine],
+  ["Kitchen", Refrigerator],
+]);
 const attributes = [
   ["category", "Category", 80],
   ["brand", "Brand", 80],
@@ -141,6 +159,17 @@ export function Inventory({
   const [notice, announce] = useState("");
   const [limit, show] = useState(20);
   const add = useRef<HTMLDetailsElement>(null);
+  const [grid, setGrid] = useState(true);
+  useEffect(() => {
+    const view = new URLSearchParams(location.search).get("view");
+    if (view === "add" && add.current) {
+      add.current.open = true;
+      add.current
+        .querySelector<HTMLInputElement>('input[name="name"]')
+        ?.focus();
+    }
+    if (view === "find") document.getElementById("find-item")?.focus();
+  }, []);
   const byId = new Map(rooms.map((room) => [room.id, room.name]));
   const categories = [
     ...new Set(items.flatMap((i) => (i.category ? [i.category] : []))),
@@ -271,77 +300,108 @@ export function Inventory({
               Clear filters
             </button>
           </div>
-          {visible.slice(0, limit).map((item) => (
-            <article key={item.id} className="asset">
-              <details>
-                <summary>
-                  <span>
-                    {item.name} · {byId.get(item.room_id ?? "") ?? "Unassigned"}
-                  </span>
-                  <ChevronDown aria-hidden size={18} />
-                  <span className="col-span-2 text-sm text-muted font-normal">
-                    {[
-                      item.status === "repair" ? "Under repair" : null,
-                      item.category,
-                      item.brand,
-                      item.model,
-                      item.serial,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </summary>
+          <div className="flex gap-2">
+            <button
+              className="action aria-pressed:bg-teal-50"
+              aria-pressed={grid}
+              onClick={() => setGrid(true)}
+            >
+              <LayoutGrid size={18} />
+              Grid
+            </button>
+            <button
+              className="action aria-pressed:bg-teal-50"
+              aria-pressed={!grid}
+              onClick={() => setGrid(false)}
+            >
+              <List size={18} />
+              List
+            </button>
+          </div>
+          <div className={grid ? "asset-grid" : "asset-list"}>
+            {visible.slice(0, limit).map((item) => {
+              const Icon = icons.get(item.category ?? "") ?? Box;
+              return (
+                <article key={item.id} className="asset">
+                  <div className="asset-icon">
+                    <Icon aria-hidden />
+                  </div>
+                  <details>
+                    <summary>
+                      <span>
+                        {item.name} ·{" "}
+                        {byId.get(item.room_id ?? "") ?? "Unassigned"}
+                      </span>
+                      <ChevronDown aria-hidden size={18} />
+                      <span className="col-span-2 text-sm text-muted font-normal">
+                        {[
+                          item.status === "repair" ? "Under repair" : null,
+                          item.category,
+                          item.brand,
+                          item.model,
+                          item.serial,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </summary>
 
-                <dl className="grid gap-2 py-3 text-sm">
-                  {[
-                    [
-                      "Purchase price",
-                      item.price_minor === null
-                        ? "Unknown"
-                        : money.format(item.price_minor / 100),
-                    ],
-                    [
-                      "Purchase date",
-                      item.purchased_on
-                        ? date.format(new Date(item.purchased_on))
-                        : "Unknown",
-                    ],
-                    ["Retailer", item.retailer],
-                    ["Condition", item.condition],
-                    ["Notes", item.notes],
-                  ].map(
-                    ([label, value]) =>
-                      value && (
-                        <div key={label}>
-                          <dt className="font-semibold">{label}</dt>
-                          <dd className="whitespace-pre-wrap">{value}</dd>
-                        </div>
-                      ),
-                  )}
-                </dl>
-                <details key={JSON.stringify(item)}>
-                  <summary>Edit item</summary>
-                  <ItemForm
-                    item={item}
-                    home={home}
-                    rooms={rooms}
-                    onSaved={() => {
-                      update(initial);
-                      announce("Changes saved.");
-                    }}
-                  />
-                </details>
-                {children(item)}
-              </details>
-              <a
-                className="inline-block"
-                aria-label={"Open passport for " + item.name}
-                href={"/items/" + item.id}
-              >
-                Open passport
-              </a>
-            </article>
-          ))}
+                    <dl className="grid gap-2 py-3 text-sm">
+                      {[
+                        [
+                          "Purchase price",
+                          item.price_minor === null
+                            ? "Unknown"
+                            : money.format(item.price_minor / 100),
+                        ],
+                        [
+                          "Purchase date",
+                          item.purchased_on
+                            ? date.format(new Date(item.purchased_on))
+                            : "Unknown",
+                        ],
+                        ["Retailer", item.retailer],
+                        ["Condition", item.condition],
+                        ["Notes", item.notes],
+                      ].map(
+                        ([label, value]) =>
+                          value && (
+                            <div key={label}>
+                              <dt className="font-semibold">{label}</dt>
+                              <dd className="whitespace-pre-wrap">{value}</dd>
+                            </div>
+                          ),
+                      )}
+                    </dl>
+                    <details key={JSON.stringify(item)}>
+                      <summary>Edit item</summary>
+                      <ItemForm
+                        item={item}
+                        home={home}
+                        rooms={rooms}
+                        onSaved={() => {
+                          update(initial);
+                          announce("Changes saved.");
+                        }}
+                      />
+                    </details>
+                    {children(item)}
+                  </details>
+                  <a
+                    className="inline-block"
+                    aria-label={"Open passport for " + item.name}
+                    href={"/items/" + item.id}
+                  >
+                    Open passport
+                  </a>
+                  <div className="flex gap-4 text-sm">
+                    <a href={"/items/" + item.id + "#vault"}>Files</a>
+                    <a href={"/items/" + item.id + "#schedule"}>Service</a>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
           {visible.length > limit && (
             <button
               className="text-brand underline"

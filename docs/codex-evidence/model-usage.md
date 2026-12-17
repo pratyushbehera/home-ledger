@@ -18,3 +18,5 @@
 16 Dec 2026 · B7 · Codex, GPT-6 family, exact runtime variant unverified. Workspace editing, SQL, Supabase, Vitest, Playwright, Git and GitHub Actions.
 
 16 Dec 2026 · B8 · Codex, GPT-6 family, exact variant unverified. Workspace editing, Vitest, Playwright, local Supabase and Git.
+
+17 Dec 2026 · B8.1 · Codex, GPT-6 family, exact runtime variant unverified. Next.js, Vitest, Playwright, local Supabase, visual inspection, Git and GitHub Actions.

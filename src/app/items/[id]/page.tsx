@@ -1,3 +1,4 @@
+import { Shell } from "../../../features/dashboard/actions";
 import { ServicePanel } from "../../../features/service/panel";
 import {
   taskFields,
@@ -92,8 +93,8 @@ export default async function Passport({
     ["Notes", item.notes],
   ];
   return (
-    <main className="account dashboard">
-      <a className="inline-block" href="/home">
+    <Shell view="assets">
+      <a className="inline-block" href="/home?view=assets">
         ← Back to inventory
       </a>
       <div className="rounded-3xl bg-brand p-5 text-white space-y-4">
@@ -113,6 +114,12 @@ export default async function Passport({
             <p>Add a serial number in Edit item details.</p>
           )}
         </div>
+      </div>
+      <div className="jump">
+        <a href="#vault">Documents</a>
+        <a href="#standard">Warranty</a>
+        <a href="#schedule">Maintenance</a>
+        <a href="#history">History</a>
       </div>
       <ServicePanel
         tasks={openTasks}
@@ -161,7 +168,7 @@ export default async function Passport({
           )}
         <Controls item={item} today={today} />
       </section>
-      <section>
+      <section id="history">
         <h2>
           <History aria-hidden />
           Lifecycle history
@@ -178,6 +185,6 @@ export default async function Passport({
           ))}
         </ol>
       </section>
-    </main>
+    </Shell>
   );
 }

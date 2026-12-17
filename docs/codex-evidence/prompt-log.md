@@ -18,3 +18,5 @@
 16 Dec 2026 · B7 · Implement scheduling, reminders, service history, repair expenses and ownership cost. Verify isolation and tests, commit, merge, push and confirm hosted CI.
 
 16 Dec 2026 · Continue B8. After checks pass, merge to main, publish both branches and verify GitHub Actions.
+
+17 Dec 2026 · Modernize the interface after trying the synthetic household. Improve sign-out visibility. Merge and push both branches after local checks, then verify Actions.

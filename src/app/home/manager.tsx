@@ -49,10 +49,12 @@ export function Manager({
   home,
   rooms,
   items,
+  settings,
 }: {
   home: Home;
   rooms: Room[];
   items: Item[];
+  settings: boolean;
 }) {
   function picker(value: string | null, label: string) {
     return (
@@ -69,8 +71,8 @@ export function Manager({
       </label>
     );
   }
-  return (
-    <>
+  if (!settings)
+    return (
       <Inventory home={home} rooms={rooms} items={items}>
         {(item) => (
           <Editor
@@ -83,6 +85,9 @@ export function Manager({
           </Editor>
         )}
       </Inventory>
+    );
+  return (
+    <>
       <section>
         <h2>
           <DoorOpen aria-hidden />

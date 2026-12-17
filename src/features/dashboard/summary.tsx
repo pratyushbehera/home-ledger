@@ -7,7 +7,11 @@ type Props = {
   home: Pick<Home, "currency" | "locale" | "timezone">;
 };
 
-export function Spending({ data, home }: Props) {
+export function Spending({
+  data,
+  home,
+  drillDown = false,
+}: Props & { drillDown?: boolean }) {
   const money = new Intl.NumberFormat(home.locale, {
     style: "currency",
     currency: home.currency,
@@ -24,13 +28,13 @@ export function Spending({ data, home }: Props) {
     >
       <h2 className="flex gap-2 items-center text-brand">
         <Wallet aria-hidden />
-        Recorded outlay
+        Spending breakdown
       </h2>
       {!data.count ? (
         <p>No current items. Add an item or restore one to see spending.</p>
       ) : (
         <>
-          <p className="text-3xl font-bold tracking-tight">
+          <p className="text-2xl font-bold tracking-tight">
             {formatAmount(money, data.total)}
           </p>
           <p>
@@ -66,6 +70,43 @@ export function Spending({ data, home }: Props) {
               </div>
             ))}
           </dl>
+          {drillDown && (
+            <details>
+              <summary>Compare items</summary>
+              <p className="text-sm text-muted my-2">
+                Known purchases and service costs by item
+              </p>
+              {data.breakdown.map((row) => (
+                <a
+                  className="block !text-left"
+                  href={"/items/" + row.id}
+                  key={row.id}
+                >
+                  <span className="flex justify-between gap-2 flex-wrap">
+                    {row.name}
+                    <strong>{formatAmount(money, row.total)}</strong>
+                  </span>
+                  {data.total !== null &&
+                    data.total > 0n &&
+                    row.total !== null && (
+                      <span
+                        aria-hidden
+                        className="block bg-teal-50 mt-1 rounded-full"
+                      >
+                        <span
+                          className="block h-2 bg-brand rounded-full"
+                          style={{
+                            width:
+                              Number((row.total * 10000n) / data.total) / 100 +
+                              "%",
+                          }}
+                        />
+                      </span>
+                    )}
+                </a>
+              ))}
+            </details>
+          )}
           {(data.missingPrices > 0 || data.missingCosts > 0) && (
             <p className="rounded-xl bg-paper p-3 text-sm">
               Excluded from total · Missing purchase prices (
