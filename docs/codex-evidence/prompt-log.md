@@ -20,3 +20,5 @@
 16 Dec 2026 · Continue B8. After checks pass, merge to main, publish both branches and verify GitHub Actions.
 
 17 Dec 2026 · Modernize the interface after trying the synthetic household. Improve sign-out visibility. Merge and push both branches after local checks, then verify Actions.
+
+27 Dec 2026 · Proceed with the next development milestone, explain database hosting with Vercel and list remaining stages. Merge and publish both branches after local verification and check Actions.

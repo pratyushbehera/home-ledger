@@ -1,3 +1,4 @@
+import { ConfirmDelete } from "../../features/purge/confirm";
 import { overview, expense, transition } from "../../features/dashboard/model";
 import { Spending, Recent } from "../../features/dashboard/summary";
 import { z } from "zod";
@@ -20,9 +21,9 @@ import { Manager } from "./manager";
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ view?: string; day?: string }>;
+  searchParams: Promise<{ view?: string; deleted?: string; day?: string }>;
 }) {
-  const { view = "", day } = await searchParams;
+  const { view = "", deleted, day } = await searchParams;
   const date = view === "tasks" ? z.iso.date().safeParse(day).data : undefined;
   const screen = [
     "assets",
@@ -251,12 +252,14 @@ export default async function Home({
               {home.currency} · {home.locale} · {home.timezone}
             </p>
           )}
+          {deleted === "item" && <p role="status">Item permanently deleted.</p>}
           <Manager
             home={home}
             rooms={locations}
             items={inventory}
             settings={screen === "more"}
           />
+          {screen === "more" && <ConfirmDelete homeId={home.id} />}
         </>
       )}
     </Shell>

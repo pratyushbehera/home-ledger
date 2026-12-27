@@ -1,3 +1,4 @@
+import { ConfirmDelete } from "../../../features/purge/confirm";
 import { Shell } from "../../../features/dashboard/actions";
 import { ServicePanel } from "../../../features/service/panel";
 import {
@@ -185,6 +186,12 @@ export default async function Passport({
           ))}
         </ol>
       </section>
+      {item.status === "archived" && (
+        <ConfirmDelete
+          homeId={home.id}
+          item={{ id: item.id, version: item.lifecycle_version }}
+        />
+      )}
     </Shell>
   );
 }

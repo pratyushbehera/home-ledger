@@ -1,3 +1,4 @@
+import { recoverSlots } from "../../src/features/vault/recover";
 import { samplePdf } from "../files";
 import sharp from "sharp";
 import axe from "axe-core";
@@ -212,7 +213,7 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
   expect((await foreign().insert(policy)).error?.code).toBe("42501");
   expect(
     (await foreign().insert({ ...policy, home_id: b.home.id })).error?.code,
-  ).toBe("23503");
+  ).toBe("42501");
   expect(
     (await own().insert({ ...policy, starts_on: "2030-01-02" })).error?.code,
   ).toBe("23514");
@@ -385,6 +386,33 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
         .select("name")
     ).data,
   ).toEqual([{ name: "Renamed" }]);
+  if (url !== "http://127.0.0.1:54321" || !process.env.SUPABASE_SECRET_KEY)
+    throw Error("Local fixtures only");
+  const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, {
+    auth: { persistSession: false },
+  });
+  const scope = { actor: a.home.owner_id, h: a.home.id, a: null };
+  expect(
+    (await a.client.rpc("begin_purge", { ...scope, expected: null })).error
+      ?.code,
+  ).toBe("42501");
+  expect(
+    (await admin.rpc("begin_purge", { ...scope, expected: null })).error,
+  ).toBeNull();
+  expect(
+    (await a.client.from("rooms").delete().eq("home_id", scope.h).select())
+      .data,
+  ).toEqual([]);
+  expect((await own().delete().eq("home_id", scope.h).select()).data).toEqual(
+    [],
+  );
+  expect(
+    (await a.client.from("assets").insert({ name: "Late", home_id: scope.h }))
+      .error?.code,
+  ).toBe("42501");
+  expect((await admin.rpc("finish_purge", scope)).error).toBeNull();
+  expect((await admin.auth.admin.deleteUser(scope.actor)).error).toBeNull();
+  expect((await b.client.from("homes").select()).data).toEqual([b.home]);
 });
 
 test("manage inventory, repair, archive, restore and protect passport routes", async ({
@@ -867,6 +895,26 @@ test("private vault validates, previews, retries, isolates and deletes files", a
   } finally {
     await second.close();
   }
+  const account = await admin
+    .from("homes")
+    .select("owner_id")
+    .eq("id", record.home_id)
+    .single();
+  if (account.error) throw account.error;
+  const scope = {
+    actor: account.data.owner_id,
+    h: record.home_id,
+    a: record.asset_id,
+  };
+  for (const client of [api(), stranger.client]) {
+    expect(
+      (await client.rpc("begin_purge", { ...scope, expected: 1 })).error?.code,
+    ).toBe("42501");
+    expect((await client.rpc("finish_purge", scope)).error?.code).toBe("42501");
+  }
+  expect(
+    (await admin.rpc("begin_purge", { ...scope, expected: 0 })).error?.code,
+  ).toBe("42501");
   const attempts = await Promise.all(
     Array.from({ length: 4 }, () => upload(pdf)),
   );
@@ -895,4 +943,112 @@ test("private vault validates, previews, retries, isolates and deletes files", a
     (await admin.from("documents").select("id").eq("asset_id", record.asset_id))
       .data,
   ).toEqual([]);
+
+  expect((await upload(pdf)).status()).toBe(201);
+  await page.getByText("Archive item").click();
+  await page.getByLabel("Archive reason").selectOption("donated");
+  await page.getByText("Confirm archive").click();
+  await page.getByText("Delete item permanently").click();
+  const confirm = page.getByLabel("Type DELETE ITEM to confirm");
+  await confirm.fill("wrong");
+  await page.getByRole("button", { name: "Permanently delete item" }).click();
+  await expect(
+    page.getByText("Enter the confirmation exactly as shown."),
+  ).toBeVisible();
+  expect(
+    (
+      await admin.rpc("begin_purge", {
+        ...scope,
+        actor: stranger.home.owner_id,
+        expected: 1,
+      })
+    ).error?.code,
+  ).toBe("42501");
+  expect(
+    (await admin.rpc("begin_purge", { ...scope, expected: 0 })).error?.code,
+  ).toBe("42501");
+  const pending = await admin
+    .rpc("reserve_document", {
+      h: scope.h,
+      a: scope.a,
+      r: crypto.randomUUID(),
+      k: "Invoice",
+      m: "application/pdf",
+      b: pdf.length,
+      d: "0".repeat(64),
+    })
+    .single<{ id: string }>();
+  if (pending.error) throw pending.error;
+  const stale = folder + "/" + pending.data.id;
+  expect(
+    (await bucket.upload(stale, pdf, { contentType: "application/pdf" })).error,
+  ).toBeNull();
+  expect(
+    (await admin.rpc("begin_purge", { ...scope, expected: 1 })).error?.code,
+  ).toBe("P0001");
+  expect((await recoverSlots(admin, scope.h, scope.a)).claimed).toBe(0);
+  expect(
+    (
+      await admin
+        .from("documents")
+        .update({ changed_at: "2020-01-01T00:00:00Z" })
+        .eq("id", pending.data.id)
+    ).error,
+  ).toBeNull();
+  expect(await recoverSlots(admin, scope.h, scope.a)).toEqual({
+    claimed: 1,
+    failed: 0,
+  });
+  expect((await bucket.list(folder)).data).toHaveLength(1);
+  // Simulate a lost response after claiming the item but before deleting the object.
+  expect(
+    (await admin.rpc("begin_purge", { ...scope, expected: 1 })).error,
+  ).toBeNull();
+  expect((await admin.rpc("finish_purge", scope)).error?.code).toBe("42501");
+  expect((await upload(pdf)).ok()).toBe(false);
+  await confirm.fill("DELETE ITEM");
+  await page.getByRole("button", { name: "Permanently delete item" }).click();
+  await expect(page.getByText("Item permanently deleted.")).toBeVisible();
+  expect((await bucket.list(folder)).data).toEqual([]);
+  for (const table of ["assets", "documents", "services", "lifecycle"]) {
+    expect(
+      (await admin.from(table).select("id").eq("home_id", scope.h)).data,
+    ).toEqual([]);
+  }
+  await page.getByRole("navigation").getByText("Add", { exact: true }).click();
+  await page.getByLabel("Item name").fill("Spare appliance");
+  await page.getByRole("button", { name: "Save item" }).click();
+  await page.getByText("Open passport").click();
+  await expect(page.getByText("Upload file")).toBeVisible();
+  const secondFolder = scope.h + "/" + page.url().split("/").pop();
+  expect(
+    (
+      await page.request.post(page.url() + "/documents", {
+        headers: { ...headers, "x-request-id": crypto.randomUUID() },
+        data: pdf,
+      })
+    ).status(),
+  ).toBe(201);
+  expect((await bucket.list(secondFolder)).data).toHaveLength(1);
+  await page.getByRole("navigation").getByText("More").click();
+  await page.getByText("Delete account permanently").click();
+  await page
+    .getByLabel("Type DELETE ACCOUNT to confirm")
+    .fill("DELETE ACCOUNT");
+  await page
+    .getByRole("button", { name: "Permanently delete account" })
+    .click();
+  await expect(
+    page.getByText("Account and household permanently deleted."),
+  ).toBeVisible();
+  expect((await bucket.list(secondFolder)).data).toEqual([]);
+  expect(
+    (await admin.auth.admin.getUserById(scope.actor)).data.user,
+  ).toBeNull();
+  expect(
+    (await admin.from("homes").select("id").eq("id", scope.h)).data,
+  ).toEqual([]);
+  expect((await stranger.client.from("homes").select("id")).data).toEqual([
+    { id: stranger.home.id },
+  ]);
 });

@@ -66,7 +66,11 @@ export async function POST(request: Request, context: Context) {
     );
   }
   const admin = vaultServer();
-  await recoverSlots(admin, home, asset);
+  try {
+    await recoverSlots(admin, home, asset);
+  } catch {
+    return retry();
+  }
   const digest = createHash("sha256").update(bytes).digest("hex");
   const { data: doc, error } = await admin
     .rpc("reserve_document", {

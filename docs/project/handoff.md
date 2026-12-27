@@ -1,6 +1,6 @@
-# Handoff · 17 Dec 2026
-B8.1 on codex/modern-home separates Today, Assets, Tasks and More with a shared shell on item passports. Check main and GitHub Actions before resuming. Preserve the unrelated local AGENTS.md edit.
+# Handoff · 27 Dec 2026
+B9 on codex/b9-purge completes the planned build. Check the branch, main and hosted run before resuming. Preserve the unrelated AGENTS.md edit. Never reset the existing local Supabase volume.
 
-Follow [setup](../engineering/setup.md). No migration is needed. Use the sign-in demo link for public sample data. Local synthetic households live only in the local Supabase volume. Do not reset or seed over existing records.
+Apply both B9 migrations with `npx supabase migration up --local` before using the updated app. The development stack already has them. See [operations](../engineering/hosting.md) and [test evidence](../codex-evidence/03-build.md).
 
-Next is B9. Verify cleanup and purge behavior, assess privacy and performance with larger histories, repeat setup in a fresh environment and rehearse the demo. Manual screen reader and moderated usability evaluations remain open.
+Next is Stage 4 Test. Use synthetic households for the mobile retrieval trial, real-device file handling, keyboard and screen reader checks and the complete release matrix. Continue with Review, Document, Ship and Automate. No live deployment, provider configuration or scheduled cleanup yet. Resolve upload limits, qpdf availability, email delivery and retention before a hosted release. A verified runnable release is also allowed. Target readiness by 03 Jan 2027. Confirm the contest cutoff before submission on 05 Jan.

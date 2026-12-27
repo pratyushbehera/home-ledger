@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 3 · Mobile and desktop workspace** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 3 · Build complete, release testing next** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 
@@ -51,3 +51,8 @@ In a signed-in passport, choose **Schedule maintenance** to give a task a name a
 Use **Complete task** to record work with an optional next service date. For an unscheduled visit, choose **Log service or repair**. Record the provider, notes and total cost, and link a receipt from the same passport’s document vault. Use **Edit visit** to correct a cost without creating another expense. Removing a receipt keeps the visit history.
 
 Total cost of ownership adds the known purchase price and recorded maintenance and repairs. Leave unknown costs blank. A zero records a free visit and locks the household currency just like any other monetary entry.
+
+## Permanent deletion
+Archiving keeps an item recoverable. To erase it instead, open **Assets → Archived**, open its passport, expand **Delete item permanently**, type `DELETE ITEM` and submit. This also removes the files, costs, coverage and service history.
+
+To delete the entire account, sign out and sign in with a fresh email code. Within ten minutes, open **More → Delete account permanently** and type `DELETE ACCOUNT`. This removes the household and sign-in. If interrupted, retry the same confirmation to finish. A pending upload must finish or age out after 24 hours. Deletion cannot be reversed. See [cleanup and hosting](docs/engineering/hosting.md) for operational limits.

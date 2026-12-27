@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { authenticate } from "../actions";
 
-export default function Login() {
+export default function Login({ deleted = false }: { deleted?: boolean }) {
   const [{ email, message }, submit, pending] = useActionState(authenticate, {
     email: "",
     message: "",
@@ -11,6 +11,7 @@ export default function Login() {
   return (
     <main className="account">
       <p>HomeLedger</p>
+      {deleted && <p>Account and household permanently deleted.</p>}
       <h1>{email ? "Enter your code" : "Sign in or join"}</h1>
       {!email && (
         <p className="text-muted">

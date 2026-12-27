@@ -11,3 +11,4 @@
 - 16 Dec 2026 · Added dated maintenance tasks, in-app reminders, repair and service records, receipt links and per-item ownership costs.
 - Added Today with household outlay, missing amounts, recent activity, quick actions and linked sample passports.
 - 17 Dec 2026 · Split Home, Assets, Tasks and More, added a persistent sign-out control, asset views, passport shortcuts, spending comparisons, task date filters and demo access from sign-in.
+- 27 Dec 2026 · Added confirmed deletion of archived items and accounts, recent OTP enforcement, retryable private storage cleanup and a manual reconciliation command.
