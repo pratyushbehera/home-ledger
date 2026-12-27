@@ -801,6 +801,32 @@ test("private vault validates, previews, retries, isolates and deletes files", a
     mimeType: "image/png",
     buffer: png,
   });
+  // Lose the first acknowledgement after the server has saved the object.
+  // Let WebKit transmit the original File. Interception via route.fetch can drop its body.
+  await page.evaluate((url) => {
+    const original = window.fetch;
+    window.fetch = async (input, init) => {
+      const response = await original(input, init);
+      if (
+        response.url === url &&
+        init?.method === "POST" &&
+        response.status === 201
+      ) {
+        window.fetch = original;
+        throw new TypeError("Simulated lost acknowledgement");
+      }
+      return response;
+    };
+  }, endpoint);
+  const saved = page.waitForResponse(
+    (response) =>
+      response.url() === endpoint && response.request().method() === "POST",
+  );
+  await vault.getByText("Upload file").click();
+  expect((await saved).status()).toBe(201);
+  await expect(
+    vault.getByText("Connection lost. Retry the same action."),
+  ).toBeVisible();
   await vault.getByText("Upload file").click();
   await expect(vault.getByText("File saved.")).toBeVisible();
   await vault.getByText("Preview", { exact: true }).click();

@@ -1,3 +1,4 @@
+import { uploadMiB } from "../../../features/vault/limits";
 import { ConfirmDelete } from "../../../features/purge/confirm";
 import { Shell } from "../../../features/dashboard/actions";
 import { ServicePanel } from "../../../features/service/panel";
@@ -141,6 +142,7 @@ export default async function Passport({
         locale={home.locale}
       />
       <Vault
+        maxMiB={uploadMiB()}
         asset={id}
         files={documents.data}
         locale={home.locale}

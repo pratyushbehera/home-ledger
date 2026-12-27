@@ -22,3 +22,5 @@
 17 Dec 2026 · Modernize the interface after trying the synthetic household. Improve sign-out visibility. Merge and push both branches after local checks, then verify Actions.
 
 27 Dec 2026 · Proceed with the next development milestone, explain database hosting with Vercel and list remaining stages. Merge and publish both branches after local verification and check Actions.
+
+27 Dec 2026 · Run Stage 4 regression, accessibility, mobile and performance checks, address Vercel compatibility, fix defects, publish the verified branches and confirm Actions.

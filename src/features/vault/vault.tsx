@@ -12,11 +12,13 @@ export type DocumentRow = {
 };
 
 export function Vault({
+  maxMiB,
   asset,
   files,
   locale,
   zone,
 }: {
+  maxMiB: number;
   asset: string;
   files: DocumentRow[];
   locale: string;
@@ -39,6 +41,10 @@ export function Vault({
     );
     try {
       const response = await fetch(path, options);
+      if (response.status === 413) {
+        setMessage("Upload too large. Choose a smaller file.");
+        return;
+      }
       const result = await response.json();
       setMessage(result.message);
       if (response.ok) {
@@ -127,8 +133,12 @@ export function Vault({
             const form = event.currentTarget;
             const data = new FormData(form);
             const file = data.get("file");
-            if (!(file instanceof File) || !file.size || file.size > 5242880) {
-              setMessage("Choose a file up to 5 MiB.");
+            if (
+              !(file instanceof File) ||
+              !file.size ||
+              file.size > maxMiB * 1024 * 1024
+            ) {
+              setMessage("Choose a file up to " + maxMiB + " MiB.");
               return;
             }
             requestId.current ||= crypto.randomUUID();
@@ -170,8 +180,8 @@ export function Vault({
               />
             </label>
             <p id="formats" className="text-sm text-muted">
-              JPEG, PNG or plain PDF · Up to 5 MiB each. Images are re-encoded.
-              PDFs with forms or links may be rejected.
+              JPEG, PNG or plain PDF · Up to {maxMiB} MiB each. Images are
+              re-encoded. PDFs with forms or links may be rejected.
             </p>
             <button className="primary">Upload file</button>
           </fieldset>

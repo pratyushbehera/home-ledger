@@ -1,9 +1,11 @@
+import { uploadMiB } from "../../../../features/vault/limits";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { clientForRequest } from "../../../../lib/household";
 import { vaultServer, recoverSlots } from "../../../../features/vault/storage";
 import { validate } from "../../../../features/vault/validate";
 
+export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 const privateHeaders = {
   "Cache-Control": "private, no-store",
@@ -54,8 +56,12 @@ export async function POST(request: Request, context: Context) {
   )
     return reply(400, "Check document type.");
   const size = Number(request.headers.get("content-length"));
-  if (!Number.isSafeInteger(size) || size < 1 || size > 5242880)
-    return reply(413, "Choose a file up to 5 MiB.");
+  if (
+    !Number.isSafeInteger(size) ||
+    size < 1 ||
+    size > uploadMiB() * 1024 * 1024
+  )
+    return reply(413, "Choose a file up to " + uploadMiB() + " MiB.");
   let bytes: Buffer;
   try {
     bytes = await validate(Buffer.from(await request.arrayBuffer()), mime);

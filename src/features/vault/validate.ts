@@ -1,11 +1,8 @@
 import sharp from "sharp";
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
-import { mkdtemp, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+
 import { join } from "node:path";
 
-const run = promisify(execFile);
 const limit = 5 * 1024 * 1024;
 const forbidden = new Set([
   "/A",
@@ -38,36 +35,36 @@ const forbidden = new Set([
 async function checkPdf(bytes: Buffer) {
   if (!/%%EOF\s*$/.test(bytes.subarray(-1024).toString("latin1")))
     throw Error("Invalid PDF");
-  const dir = await mkdtemp(join(tmpdir(), "ledger-"));
-  try {
-    const file = join(dir, "document.pdf");
-    await writeFile(file, bytes, { mode: 0o600 });
-    const options = {
-      timeout: 5000,
-      maxBuffer: 8 * 1024 * 1024,
-      env: { PATH: process.env.PATH, NODE_ENV: process.env.NODE_ENV },
-      killSignal: "SIGKILL" as const,
-    };
-    await run("qpdf", ["--check", file], options);
-    const { stdout } = await run(
-      "qpdf",
-      ["--json", "--json-stream-data=none", file],
-      options,
-    );
-    const parsed = JSON.parse(stdout, (key, value) => {
-      if (forbidden.has(key) || forbidden.has(value))
-        throw Error("Active content");
-      return value;
+  const run = (mode: "check" | "json") =>
+    new Promise<string>((resolve, reject) => {
+      const child = execFile(
+        process.execPath,
+        [join(process.cwd(), "scripts/check-pdf.mjs"), mode],
+        {
+          timeout: 5000,
+          maxBuffer: 8 * 1024 * 1024,
+          env: { NODE_ENV: process.env.NODE_ENV },
+          killSignal: "SIGKILL",
+        },
+        (error, stdout) =>
+          error ? reject(Error("Invalid PDF")) : resolve(stdout),
+      );
+      child.stdin?.on("error", () => reject(Error("PDF input failed")));
+      child.stdin?.end(bytes);
     });
-    if (
-      parsed.encrypt?.encrypted !== false ||
-      !parsed.pages?.length ||
-      parsed.pages.length > 200
-    )
-      throw Error("Invalid PDF");
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+  await run("check");
+  const stdout = await run("json");
+  const parsed = JSON.parse(stdout, (key, value) => {
+    if (forbidden.has(key) || forbidden.has(value))
+      throw Error("Active content");
+    return value;
+  });
+  if (
+    parsed.encrypt?.encrypted !== false ||
+    !parsed.pages?.length ||
+    parsed.pages.length > 200
+  )
+    throw Error("Invalid PDF");
 }
 
 export async function validate(bytes: Buffer, mime: string) {

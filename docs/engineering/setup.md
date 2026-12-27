@@ -1,5 +1,5 @@
 # Run HomeLedger locally
-Requires Node 24, npm, qpdf 11 or newer on PATH and a running Docker-compatible engine. On this Mac start Colima with `colima start`. When an obsolete Docker Desktop credential helper prevents public pulls, use these shell-local settings from the repo root before running Supabase commands on Colima.
+Requires Node 24, npm and a running Docker-compatible engine. On this Mac start Colima with `colima start`. When an obsolete Docker Desktop credential helper prevents public pulls, use these shell-local settings from the repo root before running Supabase commands on Colima.
 
 ```sh
 export DOCKER_CONFIG="$PWD/supabase/.temp/docker"
@@ -7,7 +7,7 @@ export DOCKER_HOST="unix://$HOME/.colima/default/docker.sock"
 mkdir -p "$DOCKER_CONFIG"
 ```
 
-Install qpdf via `brew install qpdf` on macOS or `sudo apt-get install qpdf` on Ubuntu. Use a Node host with qpdf available to the server process, private temporary disk and support for 5 MiB requests. PDF validation fails closed without this binary.
+PDF validation uses a pinned WebAssembly build of qpdf installed by npm. The Node 24 server needs subprocess support. No system PDF utility is needed.
 
 ## First run
 ```sh
@@ -27,6 +27,7 @@ npm run check
 npx playwright install chromium webkit
 npm run test:e2e
 npm run test:auth
+npm run test:release
 ```
 
 Use --with-deps for Linux browser installs. Build before browser tests. Each suite starts its own production server on 127.0.0.1:3100. Auth tests require local defaults and create synthetic accounts. Run sequentially to avoid port conflicts and respect Auth quotas. No cloud project or real inbox required.

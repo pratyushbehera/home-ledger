@@ -14,11 +14,13 @@
     "test": "vitest run",
     "test:e2e": "playwright test shell.spec.ts",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:release": "node scripts/verify-vault.mjs && VERCEL=1 TEST_LOCAL_AUTH=1 playwright test release.spec.ts --workers=1 -g keyboard && TEST_LOCAL_AUTH=1 playwright test release.spec.ts --project=desktop",
     "test:auth": "TEST_LOCAL_AUTH=1 playwright test auth.spec.ts --workers=1",
     "db:start": "supabase start -x realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor",
     "db:env": "node scripts/local-env.mjs"
   },
   "dependencies": {
+    "@neslinesli93/qpdf-wasm": "0.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "lucide-react": "latest",

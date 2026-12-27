@@ -26,3 +26,10 @@ it("strips image metadata and rejects MIME substitutions", async () => {
   await expect(validate(jpeg, "image/png")).rejects.toThrow();
   await expect(validate(Buffer.from("<svg/>"), "image/jpeg")).rejects.toThrow();
 });
+
+import { uploadMiB } from "./limits";
+it("keeps standard Vercel uploads below the gateway limit", () => {
+  expect(uploadMiB("1", "0")).toBe(4);
+  expect(uploadMiB("1", "1")).toBe(5);
+  expect(uploadMiB("0", "0")).toBe(5);
+});
