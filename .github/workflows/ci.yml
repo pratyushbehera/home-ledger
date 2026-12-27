@@ -13,6 +13,11 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
+      # Avoid outbound connections taking Docker's fixed ports during image pulls.
+      - name: Reserve Supabase ports on the ephemeral Linux runner
+        run: |
+          reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
+          sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
