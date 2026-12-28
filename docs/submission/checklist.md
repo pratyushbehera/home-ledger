@@ -7,3 +7,5 @@ Based on the supplied brief. Confirm cutoff, timezone and official rules before 
 - [ ] Reproduce setup from fresh checkout. Verify public demo URL or tagged runnable release. Include prerequisites, limitations and reset instructions.
 - [ ] Capture mobile demo showing similar appliances, correct invoice retrieval, warranty status, service expense and next due date. Use synthetic data only.
 - [ ] Check links signed out, finalize description, obtain submission authorization and retain confirmation.
+
+Start with the [judge walkthrough](demo.md), [evidence pack](../codex-evidence/README.md) and [dependency inventory](../engineering/notices.md). Record the final release SHA and matching CI run before submission.

@@ -6,4 +6,6 @@
 | Build | B9 deletion and local release rehearsal | [Implementation](../codex-evidence/03-build.md) |
 | Test | Automated matrix executed. Human and hosted checks pending | [Findings and evidence](../codex-evidence/04-test.md) |
 | Review | Local code, policy, dependency and deployment configuration review | [Findings](../codex-evidence/05-review.md) |
-| Document, Ship, Automate | Release stages pending | Local checks passed. See GitHub Actions for hosted results. |
+| Document | Owner guide, diagrams, demo, deployment and stage index | [Documentation checks](../codex-evidence/06-document.md) |
+| Ship | Pending release approval and rehearsal | [Deployment](../engineering/deployment.md) |
+| Automate | CI exists. Final checks and operational handoff pending | [Workflow](../../.github/workflows/ci.yml) |

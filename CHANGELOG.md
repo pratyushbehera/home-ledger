@@ -14,3 +14,6 @@
 - 27 Dec 2026 · Added confirmed deletion of archived items and accounts, recent OTP enforcement, retryable private storage cleanup and a manual reconciliation command.
 - 27 Dec 2026 · Stage 4 bundles qpdf WebAssembly for the Node route, displays and enforces the hosting-specific file limit and adds lost-response retry, accessibility, retrieval and mobile performance gates.
 - 28 Dec 2026 · Added household vault request limits, a database permissions gate, exact write-origin checks and browser security headers. Settings now receives only room counts and preferences.
+
+## Unreleased · 28 Dec 2026
+- Added the Stage 6 contest walkthrough, synthetic mobile screenshots, owner guide, architecture diagrams, deployment runbook and consolidated Codex evidence. Corrected Supabase remote migration targeting.

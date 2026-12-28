@@ -1,58 +1,47 @@
-# HomeLedger
-**Own smarter. Maintain better.** Your home's digital passport.
+# HomeLedger · Your home's digital passport
 
-An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 5 · Review** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
+**Own smarter. Maintain better.** When the technician calls, which air conditioner needs service? HomeLedger puts the room, serial number, invoice, warranty and repair history on one mobile page. Finish the visit by recording the bill and setting the next service date.
 
-Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
+[Build with Codex submission](docs/submission/demo.md) · [Codex evidence pack](docs/codex-evidence/README.md) · [GitHub Actions](https://github.com/pratyushbehera/home-ledger/actions/workflows/ci.yml)
 
-- [Product requirements](docs/product/prd.md) · [Research](docs/product/competitor-research.md) · [Priorities](docs/product/feature-prioritization.md)
-- [Architecture](docs/architecture/overview.md) · [Experience](docs/design/design-system.md) · [Engineering setup](docs/engineering/setup.md)
-- [Roadmap](docs/project/roadmap.md) · [Current handoff](docs/project/handoff.md) · [Evidence](docs/codex-evidence/README.md) · [Submission](docs/submission/checklist.md)
+<img src="docs/submission/images/today.png" width="260" alt="Sample home with an overdue bedroom air filter task and upcoming washer service"> <img src="docs/submission/images/passport.png" width="260" alt="Bedroom AC passport with serial DEMO-COOLING, fan repair and expanded purchase record">
 
-Read [AGENTS.md](AGENTS.md) before contributing. Use only synthetic examples.
+## Run locally
 
-## Today
-Open the [sample household](http://localhost:3000/) to try the read-only demo dated 15 Dec 2026. Follow the overdue filter task to the air conditioner passport, expand its purchase record, then return to Today. The three appliances have ₹77,040 in known outlay including ₹850 of maintenance on a washer with no purchase price. The demo uses local fixtures and never seeds a private account.
+Use Node 24, npm and a running Docker engine. On first setup, allow time for the Supabase images to download. Keep local keys and mail private.
 
-After sign-in, **Quick add** opens the item form and **Find item** focuses inventory search. Today links to overdue work, upcoming tasks and coverage expiring through day 30. Recorded outlay includes known purchases, maintenance and repairs for active and under-repair items. Archiving removes their contribution and restoring brings it back. Recent activity links to the five latest item additions, lifecycle changes and service entries by recording time.
+```sh
+git clone https://github.com/pratyushbehera/home-ledger.git
+cd home-ledger
+npm ci
+npm run db:start
+npm run db:env
+npm run dev
+```
 
-## Finding things
-Use **Sign out** in the upper right of the household or passport. On the sign-in screen, **Try the read-only demo** opens the synthetic sample without an account.
+- **Explore without signing in.** Open [Today](http://localhost:3000/), follow the overdue filter task's Passport link and expand the purchase record. The read-only sample uses synthetic data fixed at 15 Dec 2026.
+- **Save your own example.** [Sign in](http://localhost:3000/login) with `demo@example.test` and retrieve the code from [local Mailpit](http://127.0.0.1:54324). Confirm your home and choose **Add**. Only the item name is required. The sample stays separate.
+- **Restart later.** Stop Next with Ctrl+C and run `npx supabase stop` to retain local data. Restart with `npm run db:start` and `npm run dev`. Skip environment generation on subsequent runs. See [setup, upgrades and tests](docs/engineering/setup.md).
 
-- **Home** shows the spending summary, reminder counts and quick actions. Open **Compare items** under Spending breakdown for individual costs and links to each passport.
-- **Assets** switches between grid and list. **Files** and **Service** jump to the selected asset. The Home **Documents** shortcut lists all asset vaults, including archived ones.
-- **Tasks** shows all open maintenance dates and the next 30 days of warranty expiries. Filter by calendar date or choose an asset to schedule or log service.
-- **More** contains rooms and preferences.
+## What to try
 
-## Inventory
-Choose **Add** from the bottom bar or desktop sidebar. Only the name is required. Expand **Product and purchase details** for optional fields. Leave an unknown price blank. Zero is a recorded price and locks the currency. Choose your currency in Preferences before entering prices.
+| Question | Where to look |
+|---|---|
+| Which invoice belongs to this unit? | Search Assets by room or serial. Open its passport to preview a photo or download a PDF. |
+| What needs attention? | Check overdue tasks, the next service and standard or extended warranties ending within 30 days. |
+| How much have we spent? | Compare known purchase and service costs. Missing prices stay visible. The sample totals ₹74,990 + ₹850 + ₹1,200 = ₹77,040. |
+| What happens after resale? | Archive with a reason and date to pause reminders. Restore to recover the timeline or confirm permanent deletion separately. |
 
-Expand an item to edit it or move it. Search by name, room, brand, model or serial and combine room and category filters. Use **Clear filters** to restore the newest-first list.
+[Owner guide](docs/product/guide.md) · [Product requirements](docs/product/prd.md) · [Design system](docs/design/design-system.md)
 
-## Digital asset passport
-Select **Open passport** on a signed-in inventory result to see the room, serial, product details, purchase and dated history. Copy the serial during a service call or select the text manually. **Edit item details** fills in missing information.
+## Engineering
 
-Choose **Mark under repair** and later **Return to active** to record a repair interval. To close an item, choose **Archive item**, supply a reason and a date, then confirm. The date must fall between the latest status change or purchase and today in your household time zone. Find the item under **Archived** and use **Restore item** on its passport to return it to active inventory. All previous events remain visible.
+A mobile-first Next.js App Router application uses TypeScript, Tailwind, Supabase Auth, Postgres row-level security and private Storage. One owner manages one household. Reminders refresh in the app. The current build requires a network connection and sends no outbound service reminders.
 
-## Document vault
-In a signed-in passport, choose Invoice, Warranty or Photo, select a JPEG, PNG or plain PDF, then **Upload file**. Attach up to five files per item. Each file can be up to 4 MiB on standard Vercel or 5 MiB locally. Images are re-encoded and can be previewed. PDFs are downloaded as attachments. Encrypted or interactive documents may be rejected. Retry a lost connection without changing the selected file. Delete only after confirming permanent removal.
+[Architecture diagrams](docs/architecture/overview.md) · [Security](docs/architecture/security.md) · [Deployment runbook](docs/engineering/deployment.md) · [Dependency notes](docs/engineering/notices.md)
 
-The server uses bundled WebAssembly qpdf and private Supabase Storage. See [setup and upgrade instructions](docs/engineering/setup.md).
+With local Supabase running, follow the [verification sequence](docs/engineering/setup.md#verification). The [CI workflow](.github/workflows/ci.yml) checks fresh migrations and permissions, lint, types, unit tests, the production build and Playwright flows including two-household isolation.
 
-## Warranties
-Open a passport and add standard or extended coverage. Each record requires an end date. You can include the provider, support contact, policy number and start date. Add proof separately in the vault. Removing a warranty leaves its files intact.
+**Release status** · Runnable from source. Hosted deployment, real-device trials and release packaging remain open. Use synthetic records only.
 
-The signed-in home page lists warranties ending today through 30 days ahead, soonest first, using your household time zone. Select a reminder to open that warranty. Archived items keep their records without reminders. Expired dates remain on the passport. Reminders are in-app and refresh on page load.
-
-## Maintenance and repairs
-In a signed-in passport, choose **Schedule maintenance** to give a task a name and due date. Home shows overdue work first, followed by tasks due today or within 30 days. Reminders use household dates and refresh in the app. Open a reminder to reschedule, cancel or complete it. Archiving pauses reminders and restoring preserves the original dates.
-
-Use **Complete task** to record work with an optional next service date. For an unscheduled visit, choose **Log service or repair**. Record the provider, notes and total cost, and link a receipt from the same passport’s document vault. Use **Edit visit** to correct a cost without creating another expense. Removing a receipt keeps the visit history.
-
-Total cost of ownership adds the known purchase price and recorded maintenance and repairs. Leave unknown costs blank. A zero records a free visit and locks the household currency just like any other monetary entry.
-
-## Permanent deletion
-Archiving keeps an item recoverable. To erase it instead, open **Assets → Archived**, open its passport, expand **Delete item permanently**, type `DELETE ITEM` and submit. This also removes the files, costs, coverage and service history.
-
-To delete the entire account, sign out and sign in with a fresh email code. Within ten minutes, open **More → Delete account permanently** and type `DELETE ACCOUNT`. This removes the household and sign-in. If interrupted, retry the same confirmation to finish. A pending upload must finish or age out after 24 hours. Deletion cannot be reversed. See [cleanup and hosting](docs/engineering/hosting.md) for operational limits.
+[Contributor instructions](AGENTS.md) · [Roadmap](docs/project/roadmap.md) · [Progress](docs/project/progress.md) · [Handoff](docs/project/handoff.md) · [Submission checklist](docs/submission/checklist.md)

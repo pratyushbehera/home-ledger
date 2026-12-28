@@ -1,4 +1,7 @@
 # Handoff · 28 Dec 2026
-Stage 5 on codex/stage5-review adds household vault limits, origin and browser protections, minimal settings data and a read-only policy gate. Check current refs and hosted CI. Preserve the unrelated local AGENTS.md modification and Supabase data. Apply pending migrations on existing stacks before running the updated app. The development stack already has the counter migration.
 
-Next is Stage 6 Document. Use [review evidence](../codex-evidence/05-review.md) to update the user guide, dependency notices, submission evidence and release instructions. Confirm the intended license with the owner before adding one. Carry forward physical-device, human accessibility and usability checks. No hosted project, production SMTP or live smoke test was configured. Follow [deployment guidance](../engineering/hosting.md) for staging. Then Ship and Automate. Target readiness by 03 Jan 2027 and verify the official contest cutoff.
+Stage 6 assembled the [evidence pack](../codex-evidence/README.md), [demo script](../submission/demo.md) and [release runbook](../engineering/deployment.md). Check main and the matching CI run. Preserve the existing local AGENTS.md edit and development data.
+
+Next is Stage 7 Ship. Confirm the license, distribution path, costs and release authorization. Rehearse the reviewed revision on a fresh checkout. Verify anonymous repository access, notices, history and synthetic examples. Carry forward physical-device, screen-reader and usability trials. No production SMTP, hosted database or deployment was configured in Stage 6. Follow the runbook for isolated staging or test a tagged runnable source release. Record the revision, URL, smoke results and rollback rehearsal.
+
+Stage 8 covers automation verification. Keep reconciliation manual until separately authorized. Target readiness by 03 Jan 2027 and verify the official contest cutoff before submission.
