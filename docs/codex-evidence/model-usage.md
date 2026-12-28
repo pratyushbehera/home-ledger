@@ -24,3 +24,5 @@
 27 Dec 2026 · B9 · Codex, GPT-6 family, exact runtime variant unverified. Next.js, SQL, Supabase, Playwright, Vitest, Git and GitHub Actions. Vercel deployment skill and provider documentation for hosting review.
 
 27 Dec 2026 · Stage 4 · Codex, GPT-6 family, exact runtime variant unverified. Vercel Functions and deployments skills, hosting documentation, project discovery, Node, Next.js tracing, Supabase, Playwright, axe, Chromium performance instrumentation and GitHub Actions.
+
+28 Dec 2026 · Stage 5 · Codex, GPT-6 family, exact variant unverified. Source review, Supabase catalog inspection, SQL, npm audit, Playwright, GitHub Actions, Vercel Functions and deployment skills, hosted project discovery.

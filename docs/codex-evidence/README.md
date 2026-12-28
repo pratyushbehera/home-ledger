@@ -7,7 +7,7 @@ The local root commit is the planning baseline. Resolve with `git rev-list --max
 | 02 Plan | [Engineering plan](02-plan.md) |
 | 03 Build | [Foundation](03-build.md) |
 | 04 Test | [Regression and release checks](04-test.md) |
-| 05 Review | Pending review findings, fixes and verification |
+| 05 Review | [Review findings and controls](05-review.md) |
 | 06 Document | Pending tested setup and user guide |
 | 07 Ship | Pending release and smoke results |
 | 08 Automate | Pending workflow definitions and verified runs |

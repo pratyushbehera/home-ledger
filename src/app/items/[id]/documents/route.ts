@@ -39,11 +39,22 @@ async function access(request: Request, context: Context) {
     .eq("id", id)
     .maybeSingle();
   if (!data) return;
+  const { data: allowed, error } = await db.rpc("take_vault_slot", {
+    h: data.home_id,
+    op: request.method === "GET" ? "read" : "write",
+  });
+  if (error) return reply(503, "Vault temporarily unavailable. Please retry.");
+  if (allowed !== true)
+    return Response.json(
+      { message: "Too many file requests. Retry in a minute." },
+      { status: 429, headers: { ...privateHeaders, "Retry-After": "60" } },
+    );
   return { home: data.home_id as string, asset: id, db };
 }
 
 export async function POST(request: Request, context: Context) {
   const scope = await access(request, context);
+  if (scope instanceof Response) return scope;
   if (!scope) return missing();
   const { home, asset } = scope;
   const requestId = request.headers.get("x-request-id");
@@ -64,7 +75,10 @@ export async function POST(request: Request, context: Context) {
     return reply(413, "Choose a file up to " + uploadMiB() + " MiB.");
   let bytes: Buffer;
   try {
-    bytes = await validate(Buffer.from(await request.arrayBuffer()), mime);
+    const payload = Buffer.from(await request.arrayBuffer());
+    if (payload.length !== size)
+      return reply(400, "Incomplete upload. Retry the file.");
+    bytes = await validate(payload, mime);
   } catch {
     return reply(
       415,
@@ -126,6 +140,7 @@ export async function POST(request: Request, context: Context) {
 
 export async function GET(request: Request, context: Context) {
   const scope = await access(request, context);
+  if (scope instanceof Response) return scope;
   const query = new URL(request.url).searchParams;
   const id = query.get("file");
   if (!scope || !z.uuid().safeParse(id).success) return missing();
@@ -158,13 +173,15 @@ export async function GET(request: Request, context: Context) {
         "." +
         extension +
         '"',
-      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "Content-Security-Policy":
+        "default-src 'none'; frame-ancestors 'none'; sandbox",
     },
   });
 }
 
 export async function DELETE(request: Request, context: Context) {
   const scope = await access(request, context);
+  if (scope instanceof Response) return scope;
   const id = new URL(request.url).searchParams.get("file");
   if (!scope || !z.uuid().safeParse(id).success) return missing();
   const { home, asset } = scope;

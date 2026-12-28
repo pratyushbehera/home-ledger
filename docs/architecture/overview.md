@@ -1,9 +1,9 @@
-# Proposed architecture
-One Next.js App Router deployment on Vercel. A mobile browser reads server-rendered pages, with client components for forms, uploads and search. Server actions and route handlers validate input with Zod, verify the session and call domain functions with a request-scoped Supabase client. PostgreSQL enforces ownership even on direct API requests. Use private Storage for file bytes. No shared cache of household data.
+# Application architecture
+One Next.js App Router application targeting Vercel. A mobile browser reads server-rendered pages, with client components for forms, uploads and search. Server actions and route handlers validate input with Zod, verify the session and call domain functions with a request-scoped Supabase client. PostgreSQL enforces ownership even on direct API requests. Use private Storage for file bytes. No shared cache of household data.
 
-- Routes in src/app compose features in src/features/{home,inventory,proof,service,today}. Keep formatting, Supabase adapters and identity checks in src/lib. SQL migrations and policies in supabase/migrations. Cross-feature tests in tests.
-- Read passport by authorized asset ID. Derive history from purchase, service, documents and lifecycle rows. Calculate Today from filtered queries with separate cost aggregates to prevent join multiplication. Avoid a scheduler for date comparisons.
-- Write task completion through a single transactional database function. Attach receipts after commit. An upload failure should retry only the file. See [schema](database-schema.md) and [security](security.md).
+- Routes in src/app compose features in src/features/{dashboard,inventory,passport,preview,purge,service,vault,warranty}. Keep formatting, Supabase adapters and identity checks in src/lib. SQL migrations and policies in supabase/migrations. Cross-feature tests in tests.
+- Read passport by authorized asset ID. Derive lifecycle history from purchase, creation and status transitions. Display files and service visits separately. Calculate Today from filtered queries with separate cost aggregates to prevent join multiplication. Avoid a scheduler for date comparisons.
+- Write task completion through a single transactional database function. Attach an existing private file by its same-asset receipt ID. File retries retain their request ID. See [schema](database-schema.md) and [security](security.md).
 - Use Tailwind and a few accessible primitives, Lucide for labelled icons as needed. Native forms first. Add React Hook Form only for demonstrated complex editing. Use npm lockfile, ESLint, Vitest, Testing Library, Playwright and GitHub Actions.
 - A hosted backend removes server maintenance but introduces quotas and provider coupling. Keep business rules in tested functions and versioned SQL. Revisit dedicated workers only when outbound delivery is in scope.
 

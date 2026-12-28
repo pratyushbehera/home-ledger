@@ -16,7 +16,7 @@ import { roomRow, itemRow } from "../../features/inventory/model";
 import { redirect } from "next/navigation";
 import { household, clientForRequest } from "../../lib/household";
 
-import { Manager } from "./manager";
+import { Manager, SettingsPanel } from "./manager";
 
 export default async function Home({
   searchParams,
@@ -41,6 +41,36 @@ export default async function Home({
   if (!home) redirect("/setup");
   const db = await clientForRequest();
   const homeId = home.id;
+  if (screen === "more") {
+    const [locations, assignments] = await Promise.all([
+      loadRows(db, homeId, "rooms", "id,name"),
+      loadRows(db, homeId, "assets", "room_id,status"),
+    ]);
+    const counts = new Map<string, number>();
+    for (const { room_id, status } of itemRow
+      .pick({ room_id: true, status: true })
+      .array()
+      .parse(assignments)) {
+      if (room_id && status !== "archived")
+        counts.set(room_id, (counts.get(room_id) ?? 0) + 1);
+    }
+    return (
+      <Shell view="more">
+        <h1>More</h1>
+        <p>
+          {home.currency} · {home.locale} · {home.timezone}
+        </p>
+        <SettingsPanel
+          home={home}
+          rooms={roomRow
+            .array()
+            .parse(locations)
+            .map((room) => ({ ...room, count: counts.get(room.id) ?? 0 }))}
+        />
+        <ConfirmDelete homeId={home.id} />
+      </Shell>
+    );
+  }
   const [tasks, policies, rooms, items, services, changes] = await Promise.all([
     reminders ? loadRows(db, homeId, "tasks", taskFields) : [],
     reminders ? loadRows(db, homeId, "warranties", columns) : [],
@@ -246,20 +276,9 @@ export default async function Home({
         </>
       ) : (
         <>
-          <h1>{screen === "more" ? "More" : "Assets"}</h1>
-          {screen === "more" && (
-            <p>
-              {home.currency} · {home.locale} · {home.timezone}
-            </p>
-          )}
+          <h1>Assets</h1>
           {deleted === "item" && <p role="status">Item permanently deleted.</p>}
-          <Manager
-            home={home}
-            rooms={locations}
-            items={inventory}
-            settings={screen === "more"}
-          />
-          {screen === "more" && <ConfirmDelete homeId={home.id} />}
+          <Manager home={home} rooms={locations} items={inventory} />
         </>
       )}
     </Shell>

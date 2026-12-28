@@ -1,5 +1,5 @@
-# Logical schema · proposal
-UUID primary key id and created_at timestamp with timezone on each table. Mutable rows have updated_at. Each child includes home_id referencing homes and unique (home_id,id). Composite references bind child and parent to the same home. Use dates for user calendar events and timestamps for audit order.
+# Logical schema
+Core records use UUIDs and creation timestamps. Child rows carry home_id. Composite references bind child and parent to the same home. Use dates for user calendar events and timestamps for audit order.
 
 | Relation | Important columns and constraints |
 |---|---|
@@ -9,8 +9,9 @@ UUID primary key id and created_at timestamp with timezone on each table. Mutabl
 | warranties | asset_id, kind standard/extended, provider, starts_on nullable, ends_on required. Unique per asset and kind. Start ≤ end. |
 | tasks | asset_id, title, due_on, state open/done/cancelled, predecessor_id unique nullable for follow-up |
 | services | asset_id, task_id nullable unique, request_id unique per home, kind repair/maintenance, performed_on, cost_minor nullable, provider, notes |
-| documents | asset_id, optional service_id, kind, object_key unique, detected_type, byte_count, state pending/ready/deleting, request_id unique per home |
-| lifecycle | asset_id, previous_status, next_status, reason, effective_on, optional sale_minor. Append on transition in same transaction. |
+| documents | asset_id, kind, mime, bytes, digest, state pending/ready/deleting, request_id unique per home |
+| vault_usage | home_id and operation primary key, started_at and used. Deleted with the home. |
+| lifecycle | asset_id, previous_status, next_status, reason, effective_on. Append on transition in same transaction. |
 
 Money nonnegative integer minor units within safe conversion limits. Reject out-of-range inputs before conversion. Restrict currency changes in database after first amount. Enforce matching asset as well as home on task, predecessor and service references via composite keys. Index home and status, home and room, home and due date for open tasks, home and coverage end, and each parent key. Start with scoped text filtering. Measure before adding trigram indexes.
 

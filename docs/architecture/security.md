@@ -1,5 +1,5 @@
 # Privacy and threat controls
-Design requirements pending tests. Treat serials, invoices, household contents and metadata as private.
+See [Stage 5 review](../codex-evidence/05-review.md) for verified controls and remaining checks. Treat serials, invoices, household contents and metadata as private.
 
 - Cross-home access — use [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), scoped references and authorization on every route. Respond identically to absent and inaccessible IDs. Restrict mutations to trusted origins. Escape user values.
 - Upload — accept JPEG, PNG and PDF up to 5 MiB per file (4 MiB on standard Vercel), five per item. Reserve quota transactionally. Validate in the authenticated route before reserving a pending slot. Only verified content reaches Storage. Verify actual bytes, decode images with pixel limits and strip metadata. Reject malformed, encrypted or active PDFs and serve downloads as attachments with nosniff. If safe parsing cannot be verified, disable PDFs and disclose the gap.
@@ -14,3 +14,6 @@ The browser submits one raw file to the same-origin route with a request ID. The
 Only the server uses the Storage secret. Never use it in client components. Owners may select ready metadata only. Original filenames are discarded. Private no-store responses provide inline images or forced downloads. Before deployment configure upload throttling, hosting limits and a scheduled reconciliation pass for inactive assets.
 
 B9 adds owner-scoped irreversible deletion, ten-minute OTP recency for account removal and a manual [reconciliation procedure](../engineering/hosting.md). Keep the server credential out of browser builds and logs. Confirm provider backups and run scheduled cleanup before launch.
+
+## Stage 5 controls
+The [vault counter](../../supabase/migrations/20261228000100_vault_limits.sql) uses separate per-home fixed windows starting at the first read and first mutation. Requests authorized for an asset consume a slot before file validation, object reads or deletion. A household gets 120 reads and 30 mutations per minute. A 429 response asks the user to wait 60 seconds. Counters have no document identifiers. They cascade on account removal. This control does not limit requests rejected before asset lookup or replace provider-level abuse controls.

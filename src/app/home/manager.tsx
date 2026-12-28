@@ -49,12 +49,10 @@ export function Manager({
   home,
   rooms,
   items,
-  settings,
 }: {
   home: Home;
   rooms: Room[];
   items: Item[];
-  settings: boolean;
 }) {
   function picker(value: string | null, label: string) {
     return (
@@ -71,21 +69,23 @@ export function Manager({
       </label>
     );
   }
-  if (!settings)
-    return (
-      <Inventory home={home} rooms={rooms} items={items}>
-        {(item) => (
-          <Editor
-            key={item.room_id}
-            action="move"
-            label="Move item"
-            id={item.id}
-          >
-            {picker(item.room_id, "Move to")}
-          </Editor>
-        )}
-      </Inventory>
-    );
+  return (
+    <Inventory home={home} rooms={rooms} items={items}>
+      {(item) => (
+        <Editor key={item.room_id} action="move" label="Move item" id={item.id}>
+          {picker(item.room_id, "Move to")}
+        </Editor>
+      )}
+    </Inventory>
+  );
+}
+export function SettingsPanel({
+  home,
+  rooms,
+}: {
+  home: Home;
+  rooms: (Room & { count: number })[];
+}) {
   return (
     <>
       <section>
@@ -99,12 +99,7 @@ export function Manager({
         {rooms.map((room) => (
           <details key={room.id}>
             <summary>
-              {room.name} ·{" "}
-              {
-                items.filter(
-                  (i) => i.room_id === room.id && i.status !== "archived",
-                ).length
-              }
+              {room.name} · {room.count}
             </summary>
             <Editor action="rename" id={room.id} label="Rename room">
               <label>

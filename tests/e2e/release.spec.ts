@@ -119,7 +119,12 @@ test("keyboard, reduced motion, reflow and correct invoice among 20 similar asse
     (await page.request.post(endpoint, { headers, data: proof })).status(),
   ).toBe(201);
   for (const view of ["more", "tasks", "documents", "today"]) {
-    await page.goto("/home?view=" + view);
+    const result = await page.goto("/home?view=" + view);
+    expect(result?.headers()["referrer-policy"]).toBe("no-referrer");
+    expect(result?.headers()["x-frame-options"]).toBe("DENY");
+    expect(result?.headers()["cache-control"]).toContain("no-store");
+    if (view === "more") expect(await result?.text()).not.toContain("TARGET-");
+
     await page.getByRole("navigation").waitFor();
     await audit(page);
   }

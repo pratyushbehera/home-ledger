@@ -2,7 +2,7 @@
 **Own smarter. Maintain better.** Your home's digital passport.
 
 An India-first mobile web app for finding proof of purchase, checking warranty dates and tracking service costs. Start with the appliance most likely to need attention.
-**Stage 4 · Release testing** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
+**Stage 5 · Review** — Email codes, private rooms, editable inventory, purchase records, private attachments, coverage reminders, service history and a separate read-only preview. Target release 03 Jan 2027.
 
 Follow [local setup](docs/engineering/setup.md) for Docker, Supabase and verification. Run `npm run dev` and open [Sign in](http://localhost:3000/login). Use only synthetic data.
 

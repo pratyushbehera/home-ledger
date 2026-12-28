@@ -13,3 +13,4 @@
 - 17 Dec 2026 · Split Home, Assets, Tasks and More, added a persistent sign-out control, asset views, passport shortcuts, spending comparisons, task date filters and demo access from sign-in.
 - 27 Dec 2026 · Added confirmed deletion of archived items and accounts, recent OTP enforcement, retryable private storage cleanup and a manual reconciliation command.
 - 27 Dec 2026 · Stage 4 bundles qpdf WebAssembly for the Node route, displays and enforces the hosting-specific file limit and adds lost-response retry, accessibility, retrieval and mobile performance gates.
+- 28 Dec 2026 · Added household vault request limits, a database permissions gate, exact write-origin checks and browser security headers. Settings now receives only room counts and preferences.

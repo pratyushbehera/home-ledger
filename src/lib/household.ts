@@ -1,8 +1,16 @@
-import { cookies } from "next/headers";
+import "server-only";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { session } from "./session";
 
 export async function clientForRequest(writable = false) {
+  if (
+    writable &&
+    (!process.env.APP_ORIGIN ||
+      (await headers()).get("origin") !== process.env.APP_ORIGIN)
+  ) {
+    throw new Error("Request origin does not match this deployment.");
+  }
   const jar = await cookies();
   return session({
     getAll: () => jar.getAll(),

@@ -67,6 +67,15 @@ test("anonymous and foreign users cannot read, change or claim a household", asy
   const a = await owner("First");
   const b = await owner("Second");
 
+  for (const client of [api(), b.client]) {
+    expect(
+      (await client.rpc("take_vault_slot", { h: a.home.id, op: "write" })).error
+        ?.code,
+    ).toBe("42501");
+  }
+  expect((await a.client.from("vault_usage").select()).error?.code).toBe(
+    "42501",
+  );
   const room = await a.client
     .from("rooms")
     .insert({ home_id: a.home.id, name: "Den" })
@@ -905,10 +914,46 @@ test("private vault validates, previews, retries, isolates and deletes files", a
   await service.getByRole("combobox", { name: "Receipt" }).selectOption(fileId);
   await service.getByText("Save visit").click();
   await expect(service.getByText("Download receipt")).toBeVisible();
+  expect(
+    (
+      await page.request.delete(path, {
+        headers: { ...headers, origin: "https://other.example.test" },
+      })
+    ).status(),
+  ).toBe(404);
   const response = await page.request.get(path);
   expect(response.headers()["content-disposition"]).toContain("attachment");
   expect(response.headers()["cache-control"]).toContain("no-store");
   expect(await response.body()).toEqual(pdf);
+  expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+  const reads = () =>
+    admin
+      .from("vault_usage")
+      .update({ used: 119, started_at: new Date().toISOString() })
+      .eq("home_id", record.home_id)
+      .eq("operation", "read")
+      .select()
+      .single();
+  expect((await reads()).error).toBeNull();
+  const pair = await Promise.all([
+    page.request.get(path),
+    page.request.get(path),
+  ]);
+  expect(pair.map((r) => r.status()).sort()).toEqual([200, 429]);
+  expect(pair.find((r) => r.status() === 429)?.headers()["retry-after"]).toBe(
+    "60",
+  );
+  expect(
+    (
+      await admin
+        .from("vault_usage")
+        .update({ started_at: "2020-01-01T00:00:00Z" })
+        .eq("home_id", record.home_id)
+        .eq("operation", "read")
+    ).error,
+  ).toBeNull();
+  expect((await page.request.get(path)).status()).toBe(200);
+
   const second = await browser.newPage();
   try {
     expect((await second.request.get(path)).status()).toBe(404);

@@ -37,3 +37,12 @@ Before hosting configure both OTP templates, sender, redirect origins, rate limi
 
 ## Upgrading a local B4 stack
 Stop with `npx supabase stop` to retain volumes. Run `npm ci`, `npm run db:start` and `npx supabase migration up --local`. Keep the current .env.local private. Add SUPABASE_SECRET_KEY from local Supabase status (SECRET_KEY) only to the server environment. Do not use a NEXT_PUBLIC prefix. Ensure APP_ORIGIN matches the exact browser origin, including port, with no trailing slash. Restart Next after changes. The Playwright server uses its own loopback origin.
+
+## Stage 5 upgrade
+After starting an existing stack, run `npx supabase migration up --local` before starting the updated app. The vault fails closed without its counters. APP_ORIGIN must match the browser's exact scheme, hostname and port with no trailing slash. Use localhost consistently for local development. The Playwright server sets its own loopback origin.
+
+Run the same read-only permission checks as CI after migrations.
+
+```sh
+docker exec -i supabase_db_home-ledger psql -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/database/permissions.sql
+```
