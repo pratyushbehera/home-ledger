@@ -30,3 +30,5 @@
 28 Dec 2026 · Create a contest README, owner guide, architecture diagrams, deployment instructions and consolidated evidence. Commit, merge, publish and verify CI.
 
 30 Dec 2026 · Ship on free Vercel and Supabase tiers, ask before costs, check OTP, vault privacy and household separation, publish a GitHub release and record evidence.
+
+30 Dec 2026 · Verify the existing Vercel and Supabase connection, configure within free limits, test sign-in and household privacy, publish both branches and check CI.

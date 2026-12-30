@@ -22,3 +22,13 @@ The owner deployed [the public sample](https://home-ledger-gilt.vercel.app/). Ch
 | Storage and isolation | Repeat the two-owner and file checks on the actual deployment before accepting personal records. |
 
 Resume with the [deployment runbook](../engineering/deployment.md). Verify a zero-cost project allocation and sender configuration before provisioning. Stop for owner approval if a paid plan is required. Record the domain, revision, migration state, delivery results, storage checks and rollback rehearsal without secrets.
+
+## Follow-up · production connection
+
+The authenticated Vercel CLI resolved the supplied domain to the existing production Next.js project tracking main. The production environment includes Supabase URL, publishable key, server secret and database integration settings. Sensitive values were redacted. No new project or paid upgrade was requested.
+
+The exact APP_ORIGIN was missing. Added the production HTTPS origin and redeployed. Vercel reported Ready. Playwright submitted the approved test address on the live sign-in page and reached the code prompt. This confirms request acceptance only.
+
+Initial read-only probes returned HTTP 200 for Auth settings with email enabled. PostgREST returned PGRST205 for both homes and assets. The API could not find those tables in its schema cache. CLI account discovery stalled on local credential access and was stopped. Confirm the migration history with authenticated database access before changing the schema.
+
+The tester confirmed delivery of a confirmation or magic link instead of the required six-digit code. Do not count that as an OTP pass. Configure both confirmation and magic-link templates with the [code template](../../supabase/templates/code.html) and verify a new sign-in.
