@@ -17,3 +17,6 @@
 
 ## Unreleased · 28 Dec 2026
 - Added the Stage 6 contest walkthrough, synthetic mobile screenshots, owner guide, architecture diagrams, deployment runbook and consolidated Codex evidence. Corrected Supabase remote migration targeting.
+
+## v0.1.0 · 30 Dec 2026
+- Published runnable source from 291698c. Verified the public sample separately. Hosted authenticated checks remain open.

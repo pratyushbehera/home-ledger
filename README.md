@@ -42,6 +42,6 @@ A mobile-first Next.js App Router application uses TypeScript, Tailwind, Supabas
 
 With local Supabase running, follow the [verification sequence](docs/engineering/setup.md#verification). The [CI workflow](.github/workflows/ci.yml) checks fresh migrations and permissions, lint, types, unit tests, the production build and Playwright flows including two-household isolation.
 
-**Release status** · Runnable from source. Hosted deployment, real-device trials and release packaging remain open. Use synthetic records only.
+**Release status** · [Try the live sample](https://home-ledger-gilt.vercel.app/) or [download v0.1.0](https://github.com/pratyushbehera/home-ledger/releases/tag/v0.1.0). Use synthetic records only. See [verified scope and limitations](docs/codex-evidence/07-ship.md) before using hosted sign-in.
 
 [Contributor instructions](AGENTS.md) · [Roadmap](docs/project/roadmap.md) · [Progress](docs/project/progress.md) · [Handoff](docs/project/handoff.md) · [Submission checklist](docs/submission/checklist.md)

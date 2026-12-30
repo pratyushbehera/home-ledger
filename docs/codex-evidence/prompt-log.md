@@ -28,3 +28,5 @@
 28 Dec 2026 · Review code, architecture, privacy, database authorization, dependencies and deployment. Remediate findings, run all checks, merge and publish both branches and verify Actions.
 
 28 Dec 2026 · Create a contest README, owner guide, architecture diagrams, deployment instructions and consolidated evidence. Commit, merge, publish and verify CI.
+
+30 Dec 2026 · Ship on free Vercel and Supabase tiers, ask before costs, check OTP, vault privacy and household separation, publish a GitHub release and record evidence.
