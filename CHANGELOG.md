@@ -20,3 +20,6 @@
 
 ## v0.1.0 · 30 Dec 2026
 - Published runnable source from 291698c. Verified the public sample separately. Hosted authenticated checks remain open.
+
+## Unreleased · 31 Dec 2026
+- Accept six- and eight-digit email codes and leave expiry messaging to the configured email template.

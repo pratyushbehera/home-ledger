@@ -23,12 +23,12 @@ export default function Login({ deleted = false }: { deleted?: boolean }) {
           <>
             <p>{email}</p>
             <label>
-              Six-digit code
+              Sign-in code (6 or 8 digits)
               <input
                 name="code"
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                pattern="[0-9]{6}"
+                pattern="([0-9]{6}|[0-9]{8})"
                 required
               />
             </label>

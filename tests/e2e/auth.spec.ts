@@ -434,7 +434,13 @@ test("manage inventory, repair, archive, restore and protect passport routes", a
   await page.getByLabel("Email address").fill(address);
   await page.getByText("Send code").click();
   const token = await code(address);
-  const field = page.getByLabel("Six-digit code");
+  const field = page.getByLabel("Sign-in code");
+  for (const length of [5, 6, 7, 8, 9]) {
+    await field.fill("0".repeat(length));
+    expect(
+      await field.evaluate((input: HTMLInputElement) => input.validity.valid),
+    ).toBe(length === 6 || length === 8);
+  }
   await field.fill(token === "000000" ? "111111" : "000000");
   await page.getByText("Verify code").click();
   await expect(page.getByRole("status")).toContainText("Invalid");
@@ -771,7 +777,7 @@ test("private vault validates, previews, retries, isolates and deletes files", a
     await tab.goto("/login");
     await tab.getByLabel("Email address").fill(address);
     await tab.getByText("Send code").click();
-    await tab.getByLabel("Six-digit code").fill(await code(address));
+    await tab.getByLabel("Sign-in code").fill(await code(address));
     await tab.getByText("Verify code").click();
     await tab.getByLabel("Household name").fill("Test vault");
     await tab.getByText("Create home").click();

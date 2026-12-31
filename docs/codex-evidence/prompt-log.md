@@ -32,3 +32,5 @@
 30 Dec 2026 · Ship on free Vercel and Supabase tiers, ask before costs, check OTP, vault privacy and household separation, publish a GitHub release and record evidence.
 
 30 Dec 2026 · Verify the existing Vercel and Supabase connection, configure within free limits, test sign-in and household privacy, publish both branches and check CI.
+
+31 Dec 2026 · Retest hosted email after SMTP setup, check Supabase access and continue Stage 7. Support the observed eight-digit code.

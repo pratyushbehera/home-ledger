@@ -20,12 +20,12 @@ export async function authenticate(
       email: email.data,
       message: error
         ? "Unable to send a code. Wait a minute and try again."
-        : "Check your email. The code expires in 10 minutes.",
+        : "Enter the code from your latest email.",
     };
   }
   const token = z
     .string()
-    .regex(/^\d{6}$/)
+    .regex(/^(?:\d{6}|\d{8})$/)
     .safeParse(form.get("code"));
   if (token.success) {
     const { error } = await client.auth.verifyOtp({

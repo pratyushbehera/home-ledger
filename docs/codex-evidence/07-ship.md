@@ -32,3 +32,11 @@ The exact APP_ORIGIN was missing. Added the production HTTPS origin and redeploy
 Initial read-only probes returned HTTP 200 for Auth settings with email enabled. PostgREST returned PGRST205 for both homes and assets. The API could not find those tables in its schema cache. CLI account discovery stalled on local credential access and was stopped. Confirm the migration history with authenticated database access before changing the schema.
 
 The tester confirmed delivery of a confirmation or magic link instead of the required six-digit code. Do not count that as an OTP pass. Configure both confirmation and magic-link templates with the [code template](../../supabase/templates/code.html) and verify a new sign-in.
+
+## 31 Dec · SMTP retest
+
+The owner confirmed an eight-digit code arrived after a production request through Playwright. The form and action previously required six digits. Updated both to accept exactly six or eight decimal digits, preserving leading zeros. Supabase still validates the submitted token. Added server action tests and browser validity checks. Delivery alone does not establish session creation.
+
+The production environment still pointed to the same project. The anonymous Data API returned PGRST205 for homes, assets and documents. The storage API did not expose a vault bucket to the anonymous request. These results alone do not establish the privileged catalog state.
+
+After Keychain authorization the CLI verified the target project, an empty public schema and ten pending migrations. Ran the remote dry run, applied all ten with vault secret changes skipped and checked the resulting catalog. The CLI read-only parser refused the leading BEGIN in the SQL gate. Reran the unchanged gate, which starts its own read-only transaction and rolls back. It passed. A separate SELECT verified nine tables with RLS and a private vault. Local npm run check and all nine authenticated browser cases passed.
