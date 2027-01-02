@@ -20,7 +20,7 @@ jobs:
         run: |
           reserved="$(sysctl -n net.ipv4.ip_local_reserved_ports)"
           sudo sysctl -w "net.ipv4.ip_local_reserved_ports=${reserved:+$reserved,}54320-54329"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
