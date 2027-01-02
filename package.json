@@ -22,9 +22,9 @@
   "dependencies": {
     "@neslinesli93/qpdf-wasm": "0.3.1",
     "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.120.1",
-    "lucide-react": "1.92.0",
-    "next": "^16.5.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "1.96.0",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
@@ -32,7 +32,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10",
     "@testing-library/react": "^16",
@@ -41,10 +41,10 @@
     "@types/react-dom": "^19",
     "axe-core": "^4",
     "eslint": "^10",
-    "eslint-config-next": "^16.5.1",
+    "eslint-config-next": "^16.5.3",
     "jsdom": "^27.4.0",
     "prettier": "^3.10.3",
-    "supabase": "^3.6.0",
+    "supabase": "^3.8.0",
     "tailwindcss": "^4",
     "typescript": "^5.9.3",
     "vitest": "^5"
