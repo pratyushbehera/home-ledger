@@ -22,7 +22,7 @@ Stop for a mismatched project, unexplained migration drift or missing backup. Fo
 
 - In Supabase Auth set the site URL to the stable staging HTTPS origin. Limit allowed redirects to trusted destinations. Enable email signup and configure both Confirm signup and Magic Link using [the code template](../../supabase/templates/code.html). Use six or eight digits. Local tests use six and the hosted SMTP test received eight. Match the template expiry text to the configured lifetime. Configure a verified SMTP sender and check rate limits.
 - Import the repository root as Next.js on Vercel. Use Node 24, `npm ci` and `npm run build`. Keep system variables enabled. Use a stable preview domain for tests. Review automatic deployment settings before connecting main.
-- In the correct environment, configure the four keys from [.env.example](../../.env.example). Rebuild after changing values. Never commit a populated file.
+- In the correct environment, configure the four application keys and the production-only [cron secret](automation.md#vault-safety) from [.env.example](../../.env.example). Rebuild after changing values. Never commit a populated file.
 
 | Variable | Source | Exposure |
 |---|---|---|

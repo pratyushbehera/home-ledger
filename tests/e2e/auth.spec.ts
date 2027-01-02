@@ -1,4 +1,4 @@
-import { recoverSlots } from "../../src/features/vault/recover";
+import { recoverSlots, reconcileVault } from "../../src/features/vault/recover";
 import { samplePdf } from "../files";
 import sharp from "sharp";
 import axe from "axe-core";
@@ -1072,10 +1072,14 @@ test("private vault validates, previews, retries, isolates and deletes files", a
         .eq("id", pending.data.id)
     ).error,
   ).toBeNull();
-  expect(await recoverSlots(admin, scope.h, scope.a)).toEqual({
-    claimed: 1,
-    failed: 0,
-  });
+  expect((await reconcileVault(admin, false, 10, scope.a)).claimed).toBe(0);
+  expect((await bucket.list(folder)).data).toHaveLength(2);
+  const runs = await Promise.all([
+    reconcileVault(admin, true, 10, scope.a),
+    reconcileVault(admin, true, 10, scope.a),
+  ]);
+  expect(runs[0].failed + runs[1].failed).toBe(0);
+  expect(runs[0].claimed + runs[1].claimed).toBe(1);
   expect((await bucket.list(folder)).data).toHaveLength(1);
   // Simulate a lost response after claiming the item but before deleting the object.
   expect(

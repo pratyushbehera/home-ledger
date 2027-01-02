@@ -1,4 +1,4 @@
-# Status · 31 Dec 2026
+# Status · 02 Jan 2027
 | Stage | State | Evidence |
 |---|---|---|
 | Understand | Planning deliverables complete, user validation pending | [Research and hypotheses](../codex-evidence/01-understand.md) |
@@ -7,5 +7,5 @@
 | Test | Automated matrix executed. Human checks pending | [Findings and evidence](../codex-evidence/04-test.md) |
 | Review | Local code, policy, dependency and deployment configuration review | [Findings](../codex-evidence/05-review.md) |
 | Document | Owner guide, diagrams, demo, deployment and stage index | [Documentation checks](../codex-evidence/06-document.md) |
-| Ship | v0.1.0 source and live demo verified. Hosted schema and SMTP delivery verified. Hosted synthetic sessions, private PDF and two-owner isolation passed | [Shipping evidence](../codex-evidence/07-ship.md) |
-| Automate | CI exists. Final checks and operational handoff pending | [Workflow](../../.github/workflows/ci.yml) |
+| Ship | v0.1.1 source and live demo verified. Hosted schema and SMTP delivery verified. Hosted synthetic sessions, private PDF and two-owner isolation passed | [Shipping evidence](../codex-evidence/07-ship.md) |
+| Automate | Daily monitoring and vault maintenance, weekly regression and dependency updates | [Evidence](../codex-evidence/08-automate.md) |

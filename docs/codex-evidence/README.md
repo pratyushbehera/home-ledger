@@ -12,8 +12,8 @@ The owner supplied the concept, scope approvals and publication decisions. Codex
 | [4 · Test](04-test.md) | Used Playwright, axe and performance instrumentation. Checked the PDF runtime in the production build. | [Browser tests](../../tests/e2e) · 7c278b3 |
 | [5 · Review](05-review.md) | Hardened origins, storage limits and permissions. Local results included 39 cases and the SQL gate. | [Passing run](https://github.com/pratyushbehera/home-ledger/actions/runs/52217004938) · e2d66b4 |
 | [6 · Document](06-document.md) | Captured synthetic UI, rendered diagrams and checked deployment commands against the pinned CLI. | [Guide](../product/guide.md) · [Runbook](../engineering/deployment.md) |
-| [7 · Ship](07-ship.md) | Published v0.1.0 and checked the owner-deployed demo. Verified hosted OTP sessions, private file retrieval and household isolation. | [Release gates](../submission/checklist.md) |
-| 8 · Automate | Existing CI runs on main and pull requests. Final automation verification and operational handoff remain open. | [Run history](https://github.com/pratyushbehera/home-ledger/actions) |
+| [7 · Ship](07-ship.md) | Published [v0.1.1](https://github.com/pratyushbehera/home-ledger/releases/tag/v0.1.1) and checked the owner-deployed demo. Verified hosted OTP sessions, private file retrieval and household isolation. | [Release gates](../submission/checklist.md) |
+| [8 · Automate](08-automate.md) | Daily public probes, dependency audit and bounded vault maintenance. Weekly update PRs and full CI. | [Run history](https://github.com/pratyushbehera/home-ledger/actions) |
 
 ## Trace a change
 

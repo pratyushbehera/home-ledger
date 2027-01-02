@@ -34,3 +34,5 @@
 30 Dec 2026 · Verify the existing Vercel and Supabase connection, configure within free limits, test sign-in and household privacy, publish both branches and check CI.
 
 31 Dec 2026 · Retest hosted email after SMTP setup, check Supabase access and continue Stage 7. Support the observed eight-digit code.
+
+02 Jan 2027 · Automate scheduled security, dependency, deployment and safe vault checks. Complete the evidence pack, test, merge, publish both branches and verify CI.

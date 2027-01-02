@@ -34,3 +34,5 @@
 30 Dec 2026 · Stage 7 follow-up · Codex, GPT-6 family, exact variant unverified. Vercel and Supabase CLI checks, production deployment, Playwright, HTTP probes, Git and GitHub Actions.
 
 31 Dec 2026 · Stage 7 · Codex, GPT-6 family, exact variant unverified. Supabase and Postgres skills, CLI, Playwright, Vitest and Git.
+
+02 Jan 2027 · Stage 8 · Codex, GPT-6 family, exact variant unverified. Supabase and Vercel skills, read-only SQL, npm audit, Vitest, Playwright, Git and Actions.

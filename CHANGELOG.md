@@ -23,3 +23,6 @@
 
 ## Unreleased · 31 Dec 2026
 - Accept six- and eight-digit email codes and leave expiry messaging to the configured email template.
+
+## Unreleased · 02 Jan 2027
+- Scheduled deployment probes, npm audit, dependency updates, weekly CI and authenticated daily recovery of interrupted vault operations. Patched four transitive packages.

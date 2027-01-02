@@ -1,0 +1,37 @@
+name: Production health and security
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/health.mjs
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --audit-level=moderate
+      - name: List available updates
+        if: always()
+        run: |
+          status=0
+          npm outdated --json > updates.json || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          node -e 'const d=require("./updates.json"); if(d.error)process.exit(1); console.table(d)'
