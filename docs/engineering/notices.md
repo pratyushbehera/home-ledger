@@ -1,6 +1,6 @@
 # Dependency and attribution notes
 
-HomeLedger has no declared project license yet. The owner should choose terms before packaging. Upstream licenses apply to their respective components. Use [package-lock.json](../../package-lock.json) for the exact dependency tree and [package.json](../../package.json) for direct dependencies.
+Original HomeLedger source and documentation are available under the [MIT license](../../LICENSE). The release distributes source and a synthetic walkthrough. It excludes installed libraries, build caches and runtime binaries. Upstream licenses apply to their respective components. Use [package-lock.json](../../package-lock.json) for the exact dependency tree and [package.json](../../package.json) for direct dependencies.
 
 | Component | Role | Recorded package license |
 |---|---|---|

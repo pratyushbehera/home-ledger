@@ -1,6 +1,6 @@
 {
   "name": "home-ledger",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "engines": {
     "node": "24.x"
@@ -49,5 +49,6 @@
     "typescript": "^5.9.3",
     "vitest": "^5"
   },
-  "type": "module"
+  "type": "module",
+  "license": "MIT"
 }

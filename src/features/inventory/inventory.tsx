@@ -290,7 +290,7 @@ export function Inventory({
           <div className="flex items-center justify-between gap-2">
             <span aria-live="polite">
               {visible.length
-                ? visible.length + " results"
+                ? visible.length + (visible.length === 1 ? " result" : " results")
                 : "No matching items."}
             </span>
             <button

@@ -2,7 +2,7 @@
 
 **Own smarter. Maintain better.** When the technician calls, which air conditioner needs service? HomeLedger puts the room, serial number, invoice, warranty and repair history on one mobile page. Finish the visit by recording the bill and setting the next service date.
 
-[Build with Codex submission](docs/submission/demo.md) · [Codex evidence pack](docs/codex-evidence/README.md) · [GitHub Actions](https://github.com/pratyushbehera/home-ledger/actions/workflows/ci.yml)
+[Watch the one-minute demo](https://github.com/pratyushbehera/home-ledger/releases/download/v1.0.0/HomeLedger-demo.mp4) · [Contest submission](docs/submission/narrative.md) · [Codex evidence pack](docs/codex-evidence/README.md) · [GitHub Actions](https://github.com/pratyushbehera/home-ledger/actions/workflows/ci.yml)
 
 <img src="docs/submission/images/today.png" width="260" alt="Sample home with an overdue bedroom air filter task and upcoming washer service"> <img src="docs/submission/images/passport.png" width="260" alt="Bedroom AC passport with serial DEMO-COOLING, fan repair and expanded purchase record">
 
@@ -42,6 +42,6 @@ A mobile-first Next.js App Router application uses TypeScript, Tailwind, Supabas
 
 With local Supabase running, follow the [verification sequence](docs/engineering/setup.md#verification). The [CI workflow](.github/workflows/ci.yml) checks fresh migrations and permissions, lint, types, unit tests, the production build and Playwright flows including two-household isolation.
 
-**Release status** · [Try the live sample](https://home-ledger-gilt.vercel.app/) or [download v0.1.1](https://github.com/pratyushbehera/home-ledger/releases/tag/v0.1.1). Use synthetic records only. See [verified scope and limitations](docs/codex-evidence/07-ship.md) before using hosted sign-in.
+**Release status** · [Try the live sample](https://home-ledger-gilt.vercel.app/) or [download v1.0.0](https://github.com/pratyushbehera/home-ledger/releases/tag/v1.0.0) · [MIT license](LICENSE). Use synthetic records only. See [verified scope and limitations](docs/submission/checklist.md) before using hosted sign-in.
 
 [Automation and recovery](docs/engineering/automation.md) · [Contributor instructions](AGENTS.md) · [Roadmap](docs/project/roadmap.md) · [Progress](docs/project/progress.md) · [Handoff](docs/project/handoff.md) · [Submission checklist](docs/submission/checklist.md)

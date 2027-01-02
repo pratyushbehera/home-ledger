@@ -26,3 +26,7 @@
 
 ## Unreleased · 02 Jan 2027
 - Scheduled deployment probes, npm audit, dependency updates, weekly CI and authenticated daily recovery of interrupted vault operations. Patched four transitive packages.
+
+## 1.0.0 · 02 Jan 2027
+- Packaged all eight stages with MIT licensing, submission materials, operational checks and synthetic walkthrough.
+- Improved small-screen passport navigation and singular inventory counts.
