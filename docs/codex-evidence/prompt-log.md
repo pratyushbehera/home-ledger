@@ -36,3 +36,5 @@
 31 Dec 2026 · Retest hosted email after SMTP setup, check Supabase access and continue Stage 7. Support the observed eight-digit code.
 
 02 Jan 2027 · Automate scheduled security, dependency, deployment and safe vault checks. Complete the evidence pack, test, merge, publish both branches and verify CI.
+
+02 Jan 2027 · Review the supplied submission requirements, fix remaining defects, add the owner-approved MIT license, prepare the demo and narrative and release all eight stages.

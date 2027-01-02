@@ -273,8 +273,7 @@ html {
   @apply grid gap-4;
 }
 .metrics,
-.shortcuts,
-.jump {
+.shortcuts {
   @apply flex items-stretch flex-wrap;
 }
 .workspace .metrics a,
@@ -305,7 +304,7 @@ html {
   @apply px-2 text-brand bg-white border border-line;
 }
 .jump {
-  @apply gap-2;
+  @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
 }
 .agenda a,
 .workspace section[aria-label="Recent activity"] a {

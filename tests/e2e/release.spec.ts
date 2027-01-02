@@ -134,7 +134,9 @@ test("keyboard, reduced motion, reflow and correct invoice among 20 similar asse
   await expect(search).toBeFocused();
   await search.fill("Bedroom AC");
   await expect(page.locator(".asset")).toHaveCount(2);
+  await expect(page.getByText("2 results", { exact: true })).toBeVisible();
   await search.fill("TARGET-");
+  await expect(page.getByText("1 result", { exact: true })).toBeVisible();
   await expect(page.locator(".asset")).toHaveCount(1);
   await page.getByText("Open passport").press("Enter");
   await expect(

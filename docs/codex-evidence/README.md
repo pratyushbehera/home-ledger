@@ -1,6 +1,6 @@
 # HomeLedger · Codex evidence pack
 
-[Judge walkthrough](../submission/demo.md) · [Sanitized requests](prompt-log.md) · [Models and capabilities](model-usage.md) · [Project instructions](../../AGENTS.md) · [CI workflow](../../.github/workflows/ci.yml)
+[Final review](09-release-review.md) · [Submission narrative](../submission/narrative.md) · [Judge walkthrough](../submission/demo.md) · [Sanitized requests](prompt-log.md) · [Models and capabilities](model-usage.md) · [Project instructions](../../AGENTS.md) · [CI workflow](../../.github/workflows/ci.yml)
 
 The owner supplied the concept, scope approvals and publication decisions. Codex worked in the repository from planning through documentation. Session records identify the GPT-6 family with the exact runtime variant unverified. The planning commit includes existing material and does not establish sole authorship.
 

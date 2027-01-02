@@ -4,6 +4,18 @@
 
 [Run locally](../engineering/setup.md) · [Owner guide](../product/guide.md) · [Architecture](../architecture/overview.md) · [Codex evidence](../codex-evidence/README.md)
 
+## One-minute video
+
+[Download the captioned MP4](https://github.com/pratyushbehera/home-ledger/releases/download/v1.0.0/HomeLedger-demo.mp4). These mobile viewport captures show a signed-in local production build. The sample invoice and all household records are fictional. The silent video uses one still per six seconds.
+
+| Time | What happens |
+|---|---|
+| 00–12 | Today shows a service due. Search finds two air conditioners. |
+| 12–24 | AC-02 narrows the results to Bedroom AC. Open the matching passport. |
+| 24–36 | Read the ₹42,990 invoice and check the nine remaining days of standard coverage. |
+| 36–48 | Complete a ₹1,200 visit and verify ₹44,190 in total known costs. |
+| 48–60 | Reopen the schedule after reload. The next service is due 2 April. The closing frame links to the public sample. |
+
 ## Two-minute walkthrough
 
 Start the app before recording. Use only the synthetic sample. The clock below is a presentation plan.
